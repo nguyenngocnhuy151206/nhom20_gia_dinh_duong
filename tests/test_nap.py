@@ -8,6 +8,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
+from gia_dinh_duong.cau_hinh import CauHinh
 from gia_dinh_duong.lop_co_so import (
     LoiCauHinh,
     LoiDoAn,
@@ -16,6 +17,135 @@ from gia_dinh_duong.lop_co_so import (
     LoiPhanTich,
     NguonDuLieu,
 )
+
+YAML_HOP_LE = """\
+nhom: "20"
+thanh_vien: ["1", "2"]
+cau_hoi: "cau hoi thu"
+seed: 7
+thu_muc: {raw: du_lieu/raw, interim: du_lieu/trung_gian, processed: du_lieu/sach, ket_qua: kq}
+nguon:
+  gia: {ten: "gia", loai: json, duong_dan: gia_eur}
+  san_pham: {ten: "sp", loai: csv, duong_dan: sp.csv}
+noi:
+  cot_khoa: ma_vach_chuan
+lam_sach: {}
+"""
+
+
+def _viet_yaml(thu_muc: Path, noi_dung: str) -> Path:
+    """Ghi noi dung vao cau_hinh.yaml trong thu_muc va tra ve duong dan tep."""
+    tep = thu_muc / "cau_hinh.yaml"
+    tep.write_text(noi_dung, encoding="utf-8")
+    return tep
+
+
+def test_tu_tep_doc_dung_tep_cau_hinh_that() -> None:
+    """Kiem tra doc duoc cau_hinh.yaml that cua kho va cac gia tri chinh.
+
+    Tham so:
+        Khong co.
+
+    Tra ve:
+        Khong co.
+
+    Ngoai le:
+        Khong co.
+    """
+    tep = Path(__file__).resolve().parents[1] / "cau_hinh.yaml"
+    cau_hinh = CauHinh.tu_tep(tep)
+    thong_tin = cau_hinh.thong_tin_nhom()
+    assert thong_tin["nhom"] == "20"
+    assert len(thong_tin["thanh_vien"]) == 4
+    assert isinstance(cau_hinh.seed, int)
+    assert cau_hinh.thu_muc("raw") == tep.parent / "data" / "raw"
+    assert cau_hinh.nguon("san_pham")["duong_dan"] == "off_san_pham_loc.csv"
+
+
+def test_doc_tep_hop_le_trong_thu_muc_tam(tmp_path: Path) -> None:
+    """Kiem tra duong dan thu muc tinh tu thu muc chua tep cau hinh.
+
+    Tham so:
+        tmp_path: thu muc tam do pytest cap.
+
+    Tra ve:
+        Khong co.
+
+    Ngoai le:
+        Khong co.
+    """
+    cau_hinh = CauHinh.tu_tep(_viet_yaml(tmp_path, YAML_HOP_LE))
+    assert cau_hinh.cot_khoa == "ma_vach_chuan"
+    assert cau_hinh.seed == 7
+    assert cau_hinh.thu_muc("ket_qua") == tmp_path.resolve() / "kq"
+    assert cau_hinh.muc("lam_sach") == {}
+
+
+def test_tep_khong_ton_tai_nem_loi_cau_hinh(tmp_path: Path) -> None:
+    """Kiem tra ca bien: tep cau hinh khong ton tai thi nem LoiCauHinh.
+
+    Tham so:
+        tmp_path: thu muc tam do pytest cap.
+
+    Tra ve:
+        Khong co.
+
+    Ngoai le:
+        Khong co.
+    """
+    with pytest.raises(LoiCauHinh):
+        CauHinh.tu_tep(tmp_path / "khong_co.yaml")
+
+
+def test_thieu_khoa_nem_loi_cau_hinh(tmp_path: Path) -> None:
+    """Kiem tra cau hinh thieu khoa bat buoc thi nem LoiCauHinh.
+
+    Tham so:
+        tmp_path: thu muc tam do pytest cap.
+
+    Tra ve:
+        Khong co.
+
+    Ngoai le:
+        Khong co.
+    """
+    with pytest.raises(LoiCauHinh, match="thieu khoa"):
+        CauHinh.tu_tep(_viet_yaml(tmp_path, 'nhom: "20"\n'))
+
+
+def test_yaml_khong_phai_tu_dien_nem_loi_cau_hinh(tmp_path: Path) -> None:
+    """Kiem tra ca bien: noi dung YAML la danh sach thay vi tu dien thi nem LoiCauHinh.
+
+    Tham so:
+        tmp_path: thu muc tam do pytest cap.
+
+    Tra ve:
+        Khong co.
+
+    Ngoai le:
+        Khong co.
+    """
+    with pytest.raises(LoiCauHinh):
+        CauHinh.tu_tep(_viet_yaml(tmp_path, "- a\n- b\n"))
+
+
+def test_muc_va_thu_muc_khong_ton_tai_nem_loi_cau_hinh(tmp_path: Path) -> None:
+    """Kiem tra hoi muc hoac thu muc khong co trong cau hinh thi nem LoiCauHinh.
+
+    Tham so:
+        tmp_path: thu muc tam do pytest cap.
+
+    Tra ve:
+        Khong co.
+
+    Ngoai le:
+        Khong co.
+    """
+    cau_hinh = CauHinh.tu_tep(_viet_yaml(tmp_path, YAML_HOP_LE))
+    with pytest.raises(LoiCauHinh):
+        cau_hinh.muc("khong_co")
+    with pytest.raises(LoiCauHinh):
+        cau_hinh.thu_muc("khong_co")
 
 
 class NguonLap(NguonDuLieu):
