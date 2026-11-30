@@ -1,0 +1,33 @@
+# Cau hinh cua do an nhom 20. 
+
+nhom: "20"
+thanh_vien:
+  - "24280045"
+  - "24280077"
+  - "24280031"
+  - "24280082"
+cau_hoi: "O Phap nam 2025, trong cung mot nhom thuc pham, de mua cung mot luong nang luong (100 kcal), protein (10 g) hoac duong (10 g) thi san pham Nutri-Score E ton tien gap bao nhieu lan san pham Nutri-Score A?"
+seed: 2020 
+
+thu_muc: # tinh tu thu muc chua cau_hinh.yaml
+  raw: data/raw
+  interim: data/interim
+  processed: data/processed
+  ket_qua: ket_qua
+
+nguon: # duong_dan tinh tu thu_muc.raw
+  gia:
+    ten: "open prices 2025"
+    loai: json
+    duong_dan: gia_eur
+  san_pham:
+    ten: "open food facts (da loc)"
+    loai: csv
+    duong_dan: off_san_pham_loc.csv
+
+noi: 
+  cot_khoa: ma_vach_chuan
+
+lam_sach: {} # B dien: quoc gia, khoang hop le, gia tri thieu an, khoa trung, ...
+phan_tich: {} # D dien: so lan bootstrap, nguong mau toi thieu, so dong toi thieu cua nhom hang, ...
+bieu_do: {} # C dien neu can (kich thuoc hinh, dinh dang, ...)
