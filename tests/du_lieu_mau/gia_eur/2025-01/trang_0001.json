@@ -1,0 +1,27 @@
+{
+  "items": [
+    {"id": 1, "location_id": 10, "proof_id": 100, "date": "2025-01-05", "type": "PRODUCT",
+     "product_code": "03017620422003", "price": 4.5, "currency": "EUR", "price_per": null,
+     "price_is_discounted": false, "price_without_discount": null, "product_name": null,
+     "product": {"product_name": "Pate a tartiner", "brands": "Marque A",
+                 "categories_tags": ["en:spreads", "en:chocolate-spreads"],
+                 "nutriscore_grade": "e", "nova_group": 4, "product_quantity": 400,
+                 "product_quantity_unit": "g"},
+     "location": {"type": "OSM", "osm_name": "Magasin 1", "osm_brand": "Chaine 1",
+                  "osm_address_city": "Lyon", "osm_address_country_code": "FR"}},
+    {"id": 2, "location_id": 11, "proof_id": 101, "date": "2025-02-10", "type": "PRODUCT",
+     "product_code": "3017620422003", "price": 4.9, "currency": "EUR", "price_per": null,
+     "price_is_discounted": false, "price_without_discount": null, "product_name": null,
+     "product": {"product_name": "Pate a tartiner", "brands": "Marque A",
+                 "categories_tags": ["en:spreads"], "nutriscore_grade": "e", "nova_group": 4,
+                 "product_quantity": 400, "product_quantity_unit": "g"},
+     "location": {"type": "OSM", "osm_name": "Magasin 2", "osm_brand": null,
+                  "osm_address_city": "Paris", "osm_address_country_code": "FR"}},
+    {"id": 3, "location_id": 10, "proof_id": null, "date": "2025-03-01", "type": "CATEGORY",
+     "product_code": null, "price": 2.0, "currency": "EUR", "price_per": "KILOGRAM",
+     "price_is_discounted": false, "price_without_discount": null, "product_name": null,
+     "product": null,
+     "location": {"type": "OSM", "osm_name": "Magasin 1", "osm_brand": "Chaine 1",
+                  "osm_address_city": "Lyon", "osm_address_country_code": "FR"}}
+  ]
+}
