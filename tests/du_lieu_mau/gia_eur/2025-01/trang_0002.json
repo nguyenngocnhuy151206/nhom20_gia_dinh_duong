@@ -1,0 +1,17 @@
+{
+  "items": [
+    {"id": 4, "location_id": 12, "proof_id": 102, "date": "2025-04-20", "type": "PRODUCT",
+     "product_code": "9999999999999", "price": 1.2, "currency": "EUR", "price_per": null,
+     "price_is_discounted": true, "price_without_discount": 1.5, "product_name": "Inconnu",
+     "product": null, "location": null},
+    {"id": 5, "location_id": 12, "proof_id": 103, "date": "2025-05-11", "type": "PRODUCT",
+     "product_code": "5449000000996", "price": 1.1, "currency": "EUR", "price_per": null,
+     "price_is_discounted": false, "price_without_discount": null, "product_name": null,
+     "owner": "nguoi_dung_an_danh",
+     "product": {"product_name": "Boisson gazeuse", "brands": "Marque B",
+                 "categories_tags": ["en:sodas"], "nutriscore_grade": "e", "nova_group": 4,
+                 "product_quantity": 1500, "product_quantity_unit": "ml"},
+     "location": {"type": "ONLINE", "osm_name": "Boutique web", "osm_brand": null,
+                  "osm_address_city": null, "osm_address_country_code": "FR"}}
+  ]
+}
