@@ -124,6 +124,7 @@ class NguonSanPham(NguonDuLieu):
         tep_csv: duong dan tep CSV.
         cot_khoa: ten cot ma vach chuan trong tep.
         ten_nguon: ten de doc cua nguon, dung khi ghi nhat ky.
+        doi_ten: ten cot goc trong tep CSV -> ten cot cua do an.
 
     Tra ve:
         Khong co.
@@ -137,6 +138,7 @@ class NguonSanPham(NguonDuLieu):
         tep_csv: str | Path,
         cot_khoa: str = "ma_vach_chuan",
         ten_nguon: str = "open food facts",
+        doi_ten: dict[str, str] | None = None,
     ) -> None:
         """Khoi tao nguon san pham voi duong dan tep CSV va ten cot khoa.
 
@@ -144,6 +146,8 @@ class NguonSanPham(NguonDuLieu):
             tep_csv: duong dan tep CSV.
             cot_khoa: ten cot ma vach chuan trong tep.
             ten_nguon: ten de doc cua nguon.
+            doi_ten: ten cot goc trong tep CSV -> ten cot cua do an;
+                cot khong co trong tep bi bo qua.
 
         Tra ve:
             Khong co.
@@ -154,6 +158,7 @@ class NguonSanPham(NguonDuLieu):
         super().__init__(ten_nguon)
         self._tep = Path(tep_csv)
         self._cot_khoa = cot_khoa
+        self._doi_ten = dict(doi_ten or {})
 
     @classmethod
     def tu_cau_hinh(cls, cau_hinh: CauHinh, thu_muc_raw: str | Path) -> NguonSanPham:
@@ -170,7 +175,12 @@ class NguonSanPham(NguonDuLieu):
             Khong co.
         """
         muc = cau_hinh.nguon("san_pham")
-        return cls(Path(thu_muc_raw) / muc["duong_dan"], cau_hinh.cot_khoa, str(muc["ten"]))
+        return cls(
+            Path(thu_muc_raw) / muc["duong_dan"],
+            cau_hinh.cot_khoa,
+            str(muc["ten"]),
+            muc.get("ten_cot"),
+        )
 
     def doc(self) -> pd.DataFrame:
         """Doc tep CSV va tra ve bang san pham.
@@ -192,6 +202,7 @@ class NguonSanPham(NguonDuLieu):
             raise LoiNapDuLieu(f"Khong doc duoc tep san pham: {self._tep}") from loi
         if self._cot_khoa not in bang.columns:
             raise LoiNapDuLieu(f"Tep san pham thieu cot khoa '{self._cot_khoa}': {self._tep}")
+        bang = bang.rename(columns=self._doi_ten)
         logger.info("Doc %s: %d dong, %d cot", self.ten_nguon, len(bang), bang.shape[1])
         return self._ghi_nhan(bang)
 
