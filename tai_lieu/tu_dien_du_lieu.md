@@ -41,26 +41,26 @@ Bảng dữ liệu sau bước nạp (`nap_du_lieu`): **49 880 dòng, 41 cột**
 
 ## Nguồn 2: Open Food Facts (CSV đã lọc, 16 cột thêm vào)
 
-Giá trị dinh dưỡng tính trên 100 g (sản phẩm rắn) hoặc 100 ml (đồ uống).
+Các cột này đổi tên lúc đọc (xem `nguon.san_pham.ten_cot` trong `cau_hinh.yaml`); tệp gốc giữ tên của Open Food Facts. Tiền tố `sp_` dành cho cột trùng ý với một cột của bảng giá. Giá trị dinh dưỡng tính trên 100 g (sản phẩm rắn) hoặc 100 ml (đồ uống).
 
-| Cột | Kiểu | Ý nghĩa | Đơn vị | Miền giá trị | Thiếu |
-|---|---|---|---|---|---|
-| code | object | Mã vạch theo OFF | không có | chuỗi chữ số | 14% |
-| created_t | float | Thời điểm sản phẩm được tạo trên OFF | giây Unix | số dương | 14% |
-| last_modified_t | float | Thời điểm sản phẩm được sửa gần nhất trên OFF | giây Unix | số dương | 14% |
-| product_name | str | Tên sản phẩm theo OFF | không có | văn bản tự do | 16% |
-| brands | str | Thương hiệu theo OFF | không có | văn bản tự do | 18% |
-| categories | str | Danh mục theo OFF (gần như trống, nhóm hàng dùng `nhan_danh_muc`) | không có | văn bản tự do | 95% |
-| countries_tags | str | Nước bán sản phẩm | không có | thẻ dạng `en:france`... | 14% |
-| nutriscore_grade | str | Hạng Nutri-Score theo OFF (kiểm tra chéo với `nutriscore`) | không có | `a`, `b`, `c`, `d`, `e` | 15% |
-| nova_group | float | Nhóm NOVA theo OFF | không có | 1, 2, 3, 4 | 32% |
-| energy-kcal_100g | float | Năng lượng | kcal trên 100 g (hoặc 100 ml) | 0 đến 900 | 24% |
-| fat_100g | float | Chất béo | g trên 100 g (hoặc 100 ml) | 0 đến 100 | 24% |
-| saturated-fat_100g | float | Chất béo bão hòa | g trên 100 g (hoặc 100 ml) | 0 đến 100 | 25% |
-| carbohydrates_100g | float | Carbohydrate | g trên 100 g (hoặc 100 ml) | 0 đến 100 | 24% |
-| sugars_100g | float | Đường | g trên 100 g (hoặc 100 ml) | 0 đến 100 | 25% |
-| proteins_100g | float | Protein | g trên 100 g (hoặc 100 ml) | 0 đến 100 | 24% |
-| salt_100g | float | Muối | g trên 100 g (hoặc 100 ml) | 0 đến 100 | 26% |
+| Cột | Tên gốc trong CSV | Kiểu | Ý nghĩa | Đơn vị | Miền giá trị | Thiếu |
+|---|---|---|---|---|---|---|
+| sp_ma_vach | code | object | Mã vạch theo nguồn sản phẩm | không có | chuỗi chữ số | 14% |
+| sp_tao_luc | created_t | float | Thời điểm sản phẩm được tạo | giây Unix | số dương | 14% |
+| sp_sua_luc | last_modified_t | float | Thời điểm sản phẩm được sửa gần nhất | giây Unix | số dương | 14% |
+| sp_ten | product_name | str | Tên sản phẩm | không có | văn bản tự do | 16% |
+| sp_thuong_hieu | brands | str | Thương hiệu | không có | văn bản tự do | 18% |
+| sp_danh_muc | categories | str | Danh mục (gần như trống, nhóm hàng dùng `nhan_danh_muc`) | không có | văn bản tự do | 95% |
+| sp_nuoc_ban | countries_tags | str | Nước bán sản phẩm | không có | thẻ dạng `en:france`... | 14% |
+| sp_nutriscore | nutriscore_grade | str | Hạng Nutri-Score theo nguồn sản phẩm (đối chiếu với `nutriscore`) | không có | `a`, `b`, `c`, `d`, `e` | 15% |
+| sp_nova | nova_group | float | Nhóm NOVA theo nguồn sản phẩm | không có | 1, 2, 3, 4 | 32% |
+| nang_luong_kcal_100g | energy-kcal_100g | float | Năng lượng | kcal trên 100 g (hoặc 100 ml) | 0 đến 14746.65 (hợp lệ: 0 đến 900; vượt là lỗi, B đặt NaN) | 24% |
+| chat_beo_100g | fat_100g | float | Chất béo | g trên 100 g (hoặc 100 ml) | 0 đến 100 | 24% |
+| chat_beo_bao_hoa_100g | saturated-fat_100g | float | Chất béo bão hòa | g trên 100 g (hoặc 100 ml) | 0 đến 100 | 25% |
+| carbohydrate_100g | carbohydrates_100g | float | Carbohydrate | g trên 100 g (hoặc 100 ml) | 0 đến 100 | 24% |
+| duong_100g | sugars_100g | float | Đường | g trên 100 g (hoặc 100 ml) | 0 đến 420 (hợp lệ: 0 đến 100; vượt là lỗi, B đặt NaN) | 25% |
+| protein_100g | proteins_100g | float | Protein | g trên 100 g (hoặc 100 ml) | 0 đến 100 | 24% |
+| muoi_100g | salt_100g | float | Muối | g trên 100 g (hoặc 100 ml) | 0 đến 100 | 26% |
 
 ## Cột tạo thêm trong bước làm sạch (B điền)
 
