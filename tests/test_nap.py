@@ -568,7 +568,9 @@ def test_nap_du_lieu_mau_giu_so_dong_bang_gia():
     bang = nap_du_lieu(MAU, cau_hinh)
     assert len(bang) == 5
     assert bang["ma_vach_chuan"].notna().sum() == 4  # dong CATEGORY khong co ma vach
-    assert bang["nutriscore_grade"].notna().sum() == 3  # id 1, 2, 5 khop san pham
+    assert bang["sp_nutriscore"].notna().sum() == 3  # id 1, 2, 5 khop san pham
+    assert "nang_luong_kcal_100g" in bang.columns
+    assert "energy-kcal_100g" not in bang.columns
 
 
 def test_nap_du_lieu_thieu_thu_muc(tmp_path):
@@ -586,3 +588,23 @@ def test_nap_du_lieu_thieu_thu_muc(tmp_path):
     cau_hinh = CauHinh.tu_tep(THU_MUC_GOC / "cau_hinh.yaml")
     with pytest.raises(LoiNapDuLieu):
         nap_du_lieu(tmp_path, cau_hinh)
+
+
+def test_nguon_san_pham_doi_ten_cot() -> None:
+    """Kiem tra doi_ten doi ten cot goc, giu cot khoa va bo qua cot khong co trong tep.
+
+    Tham so:
+        Khong co.
+
+    Tra ve:
+        Khong co.
+
+    Ngoai le:
+        Khong co.
+    """
+    doi_ten = {"product_name": "sp_ten", "khong_co_trong_tep": "bi_bo_qua"}
+    bang = NguonSanPham(MAU / "off_san_pham_loc.csv", doi_ten=doi_ten).doc()
+    assert "sp_ten" in bang.columns
+    assert "product_name" not in bang.columns
+    assert "ma_vach_chuan" in bang.columns
+    assert "bi_bo_qua" not in bang.columns
