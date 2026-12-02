@@ -24,6 +24,23 @@ nguon: # duong_dan tinh tu thu_muc.raw
     ten: "open food facts (da loc)"
     loai: csv
     duong_dan: off_san_pham_loc.csv
+    ten_cot:             
+      code: sp_ma_vach
+      created_t: sp_tao_luc
+      last_modified_t: sp_sua_luc
+      product_name: sp_ten
+      brands: sp_thuong_hieu
+      categories: sp_danh_muc
+      countries_tags: sp_nuoc_ban
+      nutriscore_grade: sp_nutriscore
+      nova_group: sp_nova
+      energy-kcal_100g: nang_luong_kcal_100g
+      fat_100g: chat_beo_100g
+      saturated-fat_100g: chat_beo_bao_hoa_100g
+      carbohydrates_100g: carbohydrate_100g
+      sugars_100g: duong_100g
+      proteins_100g: protein_100g
+      salt_100g: muoi_100g
 
 noi: 
   cot_khoa: ma_vach_chuan
