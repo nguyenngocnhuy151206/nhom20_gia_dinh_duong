@@ -19,6 +19,7 @@ class LoiDoAn(Exception):
     Ngoai le:
         Khong co.
     """
+    ...
 
 
 class LoiCauHinh(LoiDoAn):
@@ -33,6 +34,7 @@ class LoiCauHinh(LoiDoAn):
     Ngoai le:
         Khong co.
     """
+    ...
 
 
 class LoiNapDuLieu(LoiDoAn):
@@ -47,6 +49,7 @@ class LoiNapDuLieu(LoiDoAn):
     Ngoai le:
         Khong co.
     """
+    ...
 
 
 class LoiHopNhat(LoiDoAn):
@@ -61,6 +64,7 @@ class LoiHopNhat(LoiDoAn):
     Ngoai le:
         Khong co.
     """
+    ...
 
 
 class LoiPhanTich(LoiDoAn):
@@ -75,6 +79,7 @@ class LoiPhanTich(LoiDoAn):
     Ngoai le:
         Khong co.
     """
+    ...
 
 
 class NguonDuLieu(ABC):
