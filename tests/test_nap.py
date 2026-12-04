@@ -65,7 +65,7 @@ def test_tu_tep_doc_dung_tep_cau_hinh_that() -> None:
     assert cau_hinh.nguon("san_pham")["duong_dan"] == "off_san_pham_loc.csv"
 
 
-def test_doc_tep_hop_le_trong_thu_muc_tam(tmp_path: Path) -> None:
+def test_tu_tep_yaml_hop_le_trong_thu_muc_tam(tmp_path: Path) -> None:
     """Kiem tra duong dan thu muc tinh tu thu muc chua tep cau hinh.
 
     Tham so:
@@ -84,7 +84,7 @@ def test_doc_tep_hop_le_trong_thu_muc_tam(tmp_path: Path) -> None:
     assert cau_hinh.muc("lam_sach") == {}
 
 
-def test_tep_khong_ton_tai_nem_loi_cau_hinh(tmp_path: Path) -> None:
+def test_tu_tep_tep_khong_ton_tai(tmp_path: Path) -> None:
     """Kiem tra ca bien: tep cau hinh khong ton tai thi nem LoiCauHinh.
 
     Tham so:
@@ -100,7 +100,7 @@ def test_tep_khong_ton_tai_nem_loi_cau_hinh(tmp_path: Path) -> None:
         CauHinh.tu_tep(tmp_path / "khong_co.yaml")
 
 
-def test_thieu_khoa_nem_loi_cau_hinh(tmp_path: Path) -> None:
+def test_tu_tep_thieu_khoa_bat_buoc(tmp_path: Path) -> None:
     """Kiem tra cau hinh thieu khoa bat buoc thi nem LoiCauHinh.
 
     Tham so:
@@ -116,7 +116,7 @@ def test_thieu_khoa_nem_loi_cau_hinh(tmp_path: Path) -> None:
         CauHinh.tu_tep(_viet_yaml(tmp_path, 'nhom: "20"\n'))
 
 
-def test_yaml_khong_phai_tu_dien_nem_loi_cau_hinh(tmp_path: Path) -> None:
+def test_tu_tep_yaml_khong_phai_tu_dien(tmp_path: Path) -> None:
     """Kiem tra ca bien: noi dung YAML la danh sach thay vi tu dien thi nem LoiCauHinh.
 
     Tham so:
@@ -132,7 +132,7 @@ def test_yaml_khong_phai_tu_dien_nem_loi_cau_hinh(tmp_path: Path) -> None:
         CauHinh.tu_tep(_viet_yaml(tmp_path, "- a\n- b\n"))
 
 
-def test_muc_va_thu_muc_khong_ton_tai_nem_loi_cau_hinh(tmp_path: Path) -> None:
+def test_muc_va_thu_muc_khong_ton_tai(tmp_path: Path) -> None:
     """Kiem tra hoi muc hoac thu muc khong co trong cau hinh thi nem LoiCauHinh.
 
     Tham so:
@@ -194,7 +194,7 @@ class NguonLap(NguonDuLieu):
         return self._ghi_nhan(self._bang)
 
 
-def test_loi_con_deu_ke_thua_loi_do_an() -> None:
+def test_loi_do_an_moi_loi_con_ke_thua() -> None:
     """Kiem tra moi lop loi cua do an deu ke thua LoiDoAn.
 
     Tham so:
@@ -226,7 +226,7 @@ def test_nguon_du_lieu_khong_tao_truc_tiep() -> None:
         NguonDuLieu("x")
 
 
-def test_len_va_repr_sau_khi_doc() -> None:
+def test_nguon_du_lieu_len_va_repr_sau_khi_doc() -> None:
     """Kiem tra so dong va chuoi mo ta cap nhat sau khi doc.
 
     Tham so:
@@ -247,7 +247,7 @@ def test_len_va_repr_sau_khi_doc() -> None:
     assert "so_dong=3" in repr(nguon)
 
 
-def test_bang_rong_cho_so_dong_bang_khong() -> None:
+def test_nguon_du_lieu_bang_rong() -> None:
     """Kiem tra ca bien: doc bang rong thi so dong la 0.
 
     Tham so:
@@ -264,7 +264,7 @@ def test_bang_rong_cho_so_dong_bang_khong() -> None:
     assert len(nguon) == 0
 
 
-def test_lam_phang_khong_lay_owner():
+def test_lam_phang_khong_lay_owner() -> None:
     """Kiem tra lam_phang bo truong owner va lay dung cac truong khac.
 
     Tham so:
@@ -282,7 +282,7 @@ def test_lam_phang_khong_lay_owner():
     assert dong["thuong_hieu"] == "X"
 
 
-def test_lam_phang_ban_ghi_rong():
+def test_lam_phang_ban_ghi_rong() -> None:
     """Kiem tra lam_phang voi ban ghi rong tra ve du 24 cot, gia tri deu la None.
 
     Tham so:
@@ -299,7 +299,7 @@ def test_lam_phang_ban_ghi_rong():
     assert all(gia_tri is None for gia_tri in dong.values())
 
 
-def test_nguon_gia_doc_du_so_dong():
+def test_nguon_gia_doc_du_so_dong() -> None:
     """Kiem tra NguonGia doc du so dong, so cot va khong co cot owner.
 
     Tham so:
@@ -319,7 +319,7 @@ def test_nguon_gia_doc_du_so_dong():
     assert "owner" not in bang.columns
 
 
-def test_nguon_gia_thieu_thu_muc(tmp_path):
+def test_nguon_gia_thieu_thu_muc(tmp_path: Path) -> None:
     """Kiem tra NguonGia nem LoiNapDuLieu khi thu muc gia khong ton tai.
 
     Tham so:
@@ -335,7 +335,7 @@ def test_nguon_gia_thieu_thu_muc(tmp_path):
         NguonGia(tmp_path / "khong_co").doc()
 
 
-def test_nguon_gia_thu_muc_khong_co_tep_json(tmp_path):
+def test_nguon_gia_thu_muc_khong_co_tep_json(tmp_path) -> None:
     """Kiem tra NguonGia nem LoiNapDuLieu khi thu muc khong co tep trang_*.json.
 
     Tham so:
@@ -351,7 +351,7 @@ def test_nguon_gia_thu_muc_khong_co_tep_json(tmp_path):
         NguonGia(tmp_path).doc()
 
 
-def test_nguon_gia_json_hong(tmp_path):
+def test_nguon_gia_json_hong(tmp_path) -> None:
     """Kiem tra NguonGia nem LoiNapDuLieu khi tep JSON khong hop le.
 
     Tham so:
@@ -368,7 +368,7 @@ def test_nguon_gia_json_hong(tmp_path):
         NguonGia(tmp_path).doc()
 
 
-def test_nguon_san_pham_giu_so_0_o_dau_ma_vach():
+def test_nguon_san_pham_giu_so_0_o_dau_ma_vach() -> None:
     """Kiem tra NguonSanPham doc cot khoa dang chuoi, khong mat so 0 o dau.
 
     Tham so:
@@ -384,7 +384,7 @@ def test_nguon_san_pham_giu_so_0_o_dau_ma_vach():
     assert "0000000000017" in set(bang["ma_vach_chuan"].dropna())
 
 
-def test_nguon_san_pham_thieu_tep(tmp_path):
+def test_nguon_san_pham_thieu_tep(tmp_path) -> None:
     """Kiem tra NguonSanPham nem LoiNapDuLieu khi khong co tep CSV.
 
     Tham so:
@@ -400,7 +400,7 @@ def test_nguon_san_pham_thieu_tep(tmp_path):
         NguonSanPham(tmp_path / "khong_co.csv").doc()
 
 
-def test_nguon_san_pham_thieu_cot_khoa(tmp_path):
+def test_nguon_san_pham_thieu_cot_khoa(tmp_path) -> None:
     """Kiem tra NguonSanPham nem LoiNapDuLieu khi tep CSV thieu cot khoa.
 
     Tham so:
@@ -418,7 +418,7 @@ def test_nguon_san_pham_thieu_cot_khoa(tmp_path):
         NguonSanPham(tep).doc()
 
 
-def test_chuan_ma_vach_bo_so_0_va_khoang_trang():
+def test_chuan_ma_vach_bo_so_0_va_khoang_trang() -> None:
     """Kiem tra chuan_ma_vach bo khoang trang, so 0 o dau va doi chuoi rong thanh NaN.
 
     Tham so:
@@ -436,7 +436,7 @@ def test_chuan_ma_vach_bo_so_0_va_khoang_trang():
     assert ket_qua.iloc[2:].isna().all()
 
 
-def test_noi_ma_vach_so_0_dau_van_khop():
+def test_noi_ma_vach_so_0_dau_van_khop() -> None:
     """Kiem tra ma vach co so 0 o dau van khop voi san pham sau khi chuan hoa.
 
     Tham so:
@@ -454,7 +454,7 @@ def test_noi_ma_vach_so_0_dau_van_khop():
     assert ket_qua["dam"].tolist() == [5.0, 5.0]
 
 
-def test_noi_giu_so_dong_va_chi_so():
+def test_noi_giu_so_dong_va_chi_so() -> None:
     """Kiem tra phep noi giu nguyen so dong, chi muc va tinh dung ti le khop.
 
     Tham so:
@@ -475,7 +475,7 @@ def test_noi_giu_so_dong_va_chi_so():
     assert bo_noi.ti_le_khop == pytest.approx(2 / 3)
 
 
-def test_noi_khoa_nan_khong_khop_voi_nhau():
+def test_noi_khoa_nan_khong_khop_voi_nhau() -> None:
     """Kiem tra khoa NaN o hai ben khong bi khop nham voi nhau.
 
     Tham so:
@@ -494,7 +494,7 @@ def test_noi_khoa_nan_khong_khop_voi_nhau():
     assert ket_qua["dam"].iloc[1] == 5.0
 
 
-def test_noi_bang_san_pham_trung_ma_vach_giu_ban_cuoi():
+def test_noi_bang_san_pham_trung_ma_vach_giu_ban_cuoi() -> None:
     """Kiem tra khi bang san pham trung ma vach thi giu ban ghi cuoi cung.
 
     Tham so:
@@ -513,7 +513,7 @@ def test_noi_bang_san_pham_trung_ma_vach_giu_ban_cuoi():
     assert ket_qua["dam"].iloc[0] == 6.0
 
 
-def test_noi_thieu_cot_nem_loi_hop_nhat():
+def test_noi_thieu_cot_nem_loi_hop_nhat() -> None:
     """Kiem tra phep noi nem LoiHopNhat khi bang gia hoac bang san pham thieu cot.
 
     Tham so:
@@ -532,7 +532,7 @@ def test_noi_thieu_cot_nem_loi_hop_nhat():
         BoNoiBang().noi(pd.DataFrame({"ma_vach": ["1"]}), pd.DataFrame({"dam": [1.0]}))
 
 
-def test_noi_bang_gia_rong():
+def test_noi_bang_gia_rong() -> None:
     """Kiem tra phep noi voi bang gia rong tra ve bang rong va ti le khop bang 0.
 
     Tham so:
@@ -552,7 +552,7 @@ def test_noi_bang_gia_rong():
     assert bo_noi.ti_le_khop == 0.0
 
 
-def test_nap_du_lieu_mau_giu_so_dong_bang_gia():
+def test_nap_du_lieu_mau_giu_so_dong_bang_gia() -> None:
     """Kiem tra nap_du_lieu tren du lieu mau giu so dong bang gia va noi dung san pham.
 
     Tham so:
@@ -573,7 +573,7 @@ def test_nap_du_lieu_mau_giu_so_dong_bang_gia():
     assert "energy-kcal_100g" not in bang.columns
 
 
-def test_nap_du_lieu_thieu_thu_muc(tmp_path):
+def test_nap_du_lieu_thieu_thu_muc(tmp_path: Path) -> None:
     """Kiem tra nap_du_lieu nem LoiNapDuLieu khi thu muc du lieu khong co tep nao.
 
     Tham so:
