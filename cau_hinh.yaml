@@ -45,6 +45,29 @@ nguon: # duong_dan tinh tu thu_muc.raw
 noi: 
   cot_khoa: ma_vach_chuan
 
-lam_sach: {} # B dien: quoc gia, khoang hop le, gia tri thieu an, khoa trung, ...
+
+lam_sach:
+  quoc_gia: "FR"
+  loai_giu: "PRODUCT"
+  khoa_trung: ["ma_vach_chuan", "id_cua_hang", "ngay", "gia"]
+  gia_tri_thieu_an: ["unknown", "not-applicable", ""]
+  hang_nutriscore: ["a", "b", "c", "d", "e"]
+  don_vi_nhom_do:
+    g: "kg"
+    ml: "lit"
+  cot_chu: ["thuong_hieu", "chuoi"]
+  cot_dien_thieu:
+    ["chat_beo_100g", "chat_beo_bao_hoa_100g", "carbohydrate_100g", "muoi_100g"]
+  cap_danh_muc: 2
+  nguong_ngoai_lai: 3.0
+  khoang_hop_le:
+    nang_luong_kcal_100g: [0, 900]
+    chat_beo_100g: [0, 100]
+    chat_beo_bao_hoa_100g: [0, 100]
+    carbohydrate_100g: [0, 100]
+    duong_100g: [0, 100]
+    protein_100g: [0, 100]
+    muoi_100g: [0, 100]
+
 phan_tich: {} # D dien: so lan bootstrap, nguong mau toi thieu, so dong toi thieu cua nhom hang, ...
 bieu_do: {} # C dien neu can (kich thuoc hinh, dinh dang, ...)
