@@ -45,7 +45,6 @@ nguon: # duong_dan tinh tu thu_muc.raw
 noi: 
   cot_khoa: ma_vach_chuan
 
-
 lam_sach:
   quoc_gia: "FR"
   loai_giu: "PRODUCT"
@@ -59,6 +58,7 @@ lam_sach:
   cot_dien_thieu:
     ["chat_beo_100g", "chat_beo_bao_hoa_100g", "carbohydrate_100g", "muoi_100g"]
   cap_danh_muc: 2
+  tien_to_danh_muc: "en:"
   nguong_ngoai_lai: 3.0
   khoang_hop_le:
     nang_luong_kcal_100g: [0, 900]
