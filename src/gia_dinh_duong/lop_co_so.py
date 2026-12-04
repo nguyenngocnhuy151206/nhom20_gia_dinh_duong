@@ -166,3 +166,17 @@ class NguonDuLieu(ABC):
             Khong co.
         """
         return f"{type(self).__name__}(ten={self._ten_nguon!r}, so_dong={self._so_dong})"
+
+
+class LoiLamSach(LoiDoAn):
+    """Du lieu dau vao thieu cot bat buoc hoac khong hop le de lam sach.
+
+    Tham so:
+        Khong co.
+
+    Tra ve:
+        Khong co.
+
+    Ngoai le:
+        Khong co.
+    """
