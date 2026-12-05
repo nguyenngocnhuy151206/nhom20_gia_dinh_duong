@@ -57,8 +57,11 @@ lam_sach:
   cot_chu: ["thuong_hieu", "chuoi"]
   cot_dien_thieu:
     ["chat_beo_100g", "chat_beo_bao_hoa_100g", "carbohydrate_100g", "muoi_100g"]
-  cap_danh_muc: 2
+  cap_danh_muc: 3
   tien_to_danh_muc: "en:"
+  nang_luong_toi_thieu: 4.0
+  protein_toi_thieu: 0.5
+  duong_toi_thieu: 0.5
   nguong_ngoai_lai: 3.0
   khoang_hop_le:
     nang_luong_kcal_100g: [0, 900]
