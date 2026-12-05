@@ -48,6 +48,7 @@ noi:
 lam_sach:
   quoc_gia: "FR"
   loai_giu: "PRODUCT"
+  don_vi_gia_loai: ["KILOGRAM"]
   khoa_trung: ["ma_vach_chuan", "id_cua_hang", "ngay", "gia"]
   gia_tri_thieu_an: ["unknown", "not-applicable", ""]
   hang_nutriscore: ["a", "b", "c", "d", "e"]
