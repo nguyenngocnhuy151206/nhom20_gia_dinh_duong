@@ -118,6 +118,7 @@ class BoLamSach:
             "quoc_gia",
             "ngay",
             "gia",
+            "don_vi_gia",
             "khoi_luong",
             "don_vi_khoi_luong",
             "nutriscore",
@@ -160,20 +161,40 @@ class BoLamSach:
         return ket_qua
 
     def _buoc_2_loc_dieu_kien(self, df: pd.DataFrame) -> pd.DataFrame:
-        """Buoc 2: Loc loai san pham, ma vach chuan hop le va quoc gia."""
+        """Buoc 2: Loc loai san pham, ma vach chuan hop le, quoc gia va don vi gia."""
         loai_giu = self._lay("loai_giu")
         quoc_gia = self._lay("quoc_gia")
+        don_vi_loai_cfg = self._lay("don_vi_gia_loai")
+        if isinstance(don_vi_loai_cfg, str):
+            ds_don_vi_loai = {don_vi_loai_cfg.strip().upper()}
+        else:
+            ds_don_vi_loai = {str(dv).strip().upper() for dv in don_vi_loai_cfg}
+
         ma_vach_hop_le = df["ma_vach_chuan"].notna() & (
             df["ma_vach_chuan"].astype(str).str.strip() != ""
         )
-        return df[(df["loai"] == loai_giu) & ma_vach_hop_le & (df["quoc_gia"] == quoc_gia)].copy()
+        don_vi_gia_sach = df["don_vi_gia"].apply(
+            lambda gia_tri: gia_tri.strip().upper() if isinstance(gia_tri, str) else ""
+        )
+        don_vi_gia_hop_le = ~don_vi_gia_sach.isin(ds_don_vi_loai)
+        return df[
+            (df["loai"] == loai_giu)
+            & ma_vach_hop_le
+            & (df["quoc_gia"] == quoc_gia)
+            & don_vi_gia_hop_le
+        ].copy()
 
     def _buoc_3_ep_kieu_va_loc_gia(self, df: pd.DataFrame) -> pd.DataFrame:
-        """Buoc 3: Ep kieu ngay, gia, khoi_luong va bo dong ngay/gia khong hop le."""
+        """Buoc 3: Ep kieu ngay, gia, khoi_luong; bo dong ngay/gia khong hop le.
+
+        khoi_luong <= 0 duoc dua ve NaN (khong bo dong) de cac cot dan xuat
+        theo khoi_luong tro thanh NaN thay vi chia cho 0.
+        """
         ket_qua = df.copy()
         ket_qua["ngay"] = pd.to_datetime(ket_qua["ngay"], errors="coerce")
         ket_qua["gia"] = pd.to_numeric(ket_qua["gia"], errors="coerce")
-        ket_qua["khoi_luong"] = pd.to_numeric(ket_qua["khoi_luong"], errors="coerce")
+        khoi_luong = pd.to_numeric(ket_qua["khoi_luong"], errors="coerce")
+        ket_qua["khoi_luong"] = khoi_luong.where(khoi_luong > 0, np.nan)
         return ket_qua[
             ket_qua["ngay"].notna() & ket_qua["gia"].notna() & (ket_qua["gia"] > 0)
         ].copy()
