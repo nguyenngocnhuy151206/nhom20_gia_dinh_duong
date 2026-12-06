@@ -68,13 +68,13 @@ Tỷ lệ thiếu tính trên bảng sạch.
 
 | Cột | Kiểu | Ý nghĩa | Đơn vị | Miền giá trị | Thiếu |
 |---|---|---|---|---|---|
-| nhom_do | str | Sản phẩm tính theo khối lượng (`g`) hay thể tích (`ml`) | không có | `kg`, `lit` | _(điền)_ |
-| gia_chuan | float | Giá trên một kg hoặc một lít, bằng `gia / khoi_luong * 1000` | EUR trên kg hoặc EUR trên lít (theo `nhom_do`) | lớn hơn 0 | _(điền)_ |
-| gia_100kcal | float | Giá để mua 100 kcal của sản phẩm | EUR trên 100 kcal | lớn hơn 0 | _(điền)_ |
-| gia_10g_protein | float | Giá để mua 10 g protein | EUR trên 10 g protein | lớn hơn 0 | _(điền)_ |
-| gia_10g_duong | float | Giá để mua 10 g đường | EUR trên 10 g đường | lớn hơn 0 | _(điền)_ |
-| nhom_hang | str | Nhóm thực phẩm, lấy thẻ ở cấp `cap_danh_muc` (cấu hình) của `nhan_danh_muc` | không có | thẻ dạng `en:...` | _(điền)_ |
-| ngoai_lai_gia | bool | `True` nếu `gia_chuan` vượt ngưỡng ngoại lai trong cùng `nhom_do`; chỉ đánh dấu, không xóa dòng | không có | `True`, `False` | _(điền)_ |
+| nhom_do | str | Sản phẩm tính theo khối lượng (`g`) hay thể tích (`ml`) | không có | `kg`, `lit` | 20.8% |
+| gia_chuan | float | Giá trên một kg hoặc một lít, bằng `gia / khoi_luong * 1000` | EUR trên kg hoặc EUR trên lít (theo `nhom_do`) | lớn hơn 0 | 20.8% |
+| gia_100kcal | float | Giá để mua 100 kcal của sản phẩm | EUR trên 100 kcal | lớn hơn 0 | 30.2% |
+| gia_10g_protein | float | Giá để mua 10 g protein | EUR trên 10 g protein | lớn hơn 0 | 36.4% |
+| gia_10g_duong | float | Giá để mua 10 g đường | EUR trên 10 g đường | lớn hơn 0 | 36.5% |
+| nhom_hang | str | Nhóm thực phẩm, lấy thẻ ở cấp `cap_danh_muc` (cấu hình) của `nhan_danh_muc` | không có | thẻ dạng `en:...` | 15.1% |
+| ngoai_lai_gia | bool | `True` nếu `gia_chuan` vượt ngưỡng ngoại lai trong cùng `nhom_do`; chỉ đánh dấu, không xóa dòng | không có | `True`, `False` | 0% |
 
 ## Thống kê làm sạch (`thong_ke_lam_sach`)
 

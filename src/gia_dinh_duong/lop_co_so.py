@@ -19,6 +19,7 @@ class LoiDoAn(Exception):
     Ngoai le:
         Khong co.
     """
+    ...
 
 
 class LoiCauHinh(LoiDoAn):
@@ -33,6 +34,7 @@ class LoiCauHinh(LoiDoAn):
     Ngoai le:
         Khong co.
     """
+    ...
 
 
 class LoiNapDuLieu(LoiDoAn):
@@ -47,6 +49,7 @@ class LoiNapDuLieu(LoiDoAn):
     Ngoai le:
         Khong co.
     """
+    ...
 
 
 class LoiHopNhat(LoiDoAn):
@@ -61,6 +64,7 @@ class LoiHopNhat(LoiDoAn):
     Ngoai le:
         Khong co.
     """
+    ...
 
 
 class LoiPhanTich(LoiDoAn):
@@ -75,6 +79,7 @@ class LoiPhanTich(LoiDoAn):
     Ngoai le:
         Khong co.
     """
+    ...
 
 
 class NguonDuLieu(ABC):
@@ -166,3 +171,17 @@ class NguonDuLieu(ABC):
             Khong co.
         """
         return f"{type(self).__name__}(ten={self._ten_nguon!r}, so_dong={self._so_dong})"
+
+
+class LoiLamSach(LoiDoAn):
+    """Du lieu dau vao thieu cot bat buoc hoac khong hop le de lam sach.
+
+    Tham so:
+        Khong co.
+
+    Tra ve:
+        Khong co.
+
+    Ngoai le:
+        Khong co.
+    """
