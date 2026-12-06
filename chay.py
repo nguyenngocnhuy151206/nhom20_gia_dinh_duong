@@ -12,6 +12,8 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
+import pandas as pd
+
 if TYPE_CHECKING:
     from gia_dinh_duong.cau_hinh import CauHinh
 
@@ -21,6 +23,7 @@ THU_MUC_GOC = Path(__file__).resolve().parent
 TEN_NHAT_KY = "nhat_ky.log"
 TEN_TOM_TAT = "tom_tat.json"
 TEN_BANG_NOI = "bang_noi.pkl"
+TEN_BANG_SACH = "bang_sach.pkl"
 
 
 def giai_doan_nap(cau_hinh: CauHinh, tom_tat: dict[str, Any]) -> None:
@@ -57,8 +60,40 @@ def giai_doan_nap(cau_hinh: CauHinh, tom_tat: dict[str, Any]) -> None:
     logger.info("Nap xong: %d dong vao, %d dong ra, 0 dong bi loai", len(bang), len(bang))
 
 
+def giai_doan_lam_sach(cau_hinh: CauHinh, tom_tat: dict[str, Any]) -> None:
+    """Lam sach bang noi, luu bang sach vao thu muc processed va ghi thong ke vao tom_tat.
+
+    Tham so:
+        cau_hinh: cau hinh da kiem tra.
+        tom_tat: tu dien tom tat, giai doan nay them cac khoa cua no vao.
+
+    Tra ve:
+        Khong co.
+
+    Ngoai le:
+        LoiLamSach: khi bang dua vao thieu cot bat buoc.
+    """
+    from gia_dinh_duong.lam_sach import BoLamSach
+
+    truoc = pd.read_pickle(cau_hinh.thu_muc("interim") / TEN_BANG_NOI)
+    bo_lam_sach = BoLamSach.tu_cau_hinh(cau_hinh)
+    sau = bo_lam_sach.lam_sach(truoc)
+    thu_muc_processed = cau_hinh.thu_muc("processed")
+    thu_muc_processed.mkdir(parents=True, exist_ok=True)
+    sau.to_pickle(thu_muc_processed / TEN_BANG_SACH)
+    tom_tat["so_dong_sach"] = len(sau)
+    tom_tat["thong_ke_lam_sach"] = bo_lam_sach.thong_ke(truoc, sau)
+    logger.info(
+        "Lam sach xong: %d dong vao, %d dong ra, %d dong bi loai",
+        len(truoc),
+        len(sau),
+        len(truoc) - len(sau),
+    )
+
+
 CAC_GIAI_DOAN: dict[str, Callable[[CauHinh, dict[str, Any]], None]] = {
     "nap": giai_doan_nap,
+    "lam-sach": giai_doan_lam_sach,
 }
 
 
