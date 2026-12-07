@@ -94,6 +94,25 @@ class BoUocLuong:
                 Khong co."""
         return self._hat_giong
 
+class BoPhanTich:
+    """Gom nhom, tinh chi so gia va tra loi cau hoi phan tich."""
+
+    def __init__(self, uoc_luong: BoUocLuong, cau_hinh: CauHinh) -> None:
+        """Khoi tao bo phan tich voi bo uoc luong va cau hinh.
+
+        Tham so:
+            uoc_luong: bo uoc luong bootstrap dung de tinh ty so E/A.
+            cau_hinh: cau hinh chua nguong, ten cot va cac quy tac phan tich.
+
+        Tra ve:
+            Khong co.
+
+        Ngoai le:
+            Khong co.
+        """
+        self._uoc_luong = uoc_luong
+        self._cau_hinh = cau_hinh
+    
     
 
 
