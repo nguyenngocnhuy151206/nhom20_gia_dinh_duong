@@ -89,11 +89,29 @@ def giai_doan_lam_sach(cau_hinh: CauHinh, tom_tat: dict[str, Any]) -> None:
         len(sau),
         len(truoc) - len(sau),
     )
+def giai_doan_phan_tich(cau_hinh: CauHinh, tom_tat: dict[str, Any]) -> None:
+    """Uoc luong ty so E/A bang bootstrap, ghi bang theo hang va ket qua vao tom_tat."""
+    from gia_dinh_duong.phan_tich import BoPhanTich, BoUocLuong
 
+    muc = cau_hinh.muc("phan_tich")
+    sach = pd.read_pickle(cau_hinh.thu_muc("processed") / TEN_BANG_SACH)
+    bo_phan_tich = BoPhanTich(BoUocLuong(int(muc["so_lan"]), cau_hinh.seed), cau_hinh)
+    ket_qua = bo_phan_tich.tra_loi_cau_hoi(sach)
+
+    bang_theo_hang = ket_qua.pop("bang_theo_hang")
+    thu_muc_kq = cau_hinh.thu_muc("ket_qua")
+    thu_muc_kq.mkdir(parents=True, exist_ok=True)
+    bang_theo_hang.to_csv(thu_muc_kq / "bang_theo_hang.csv", index=False)
+
+    tom_tat["ket_qua_phan_tich"] = {
+        khoa: (None if gia_tri is None else float(gia_tri)) for khoa, gia_tri in ket_qua.items()
+    }
+    logger.info("Phan tich xong: %d dong phan tich", ket_qua["so_dong_phan_tich"])
 
 CAC_GIAI_DOAN: dict[str, Callable[[CauHinh, dict[str, Any]], None]] = {
     "nap": giai_doan_nap,
     "lam-sach": giai_doan_lam_sach,
+    "phan-tich": giai_doan_phan_tich,
 }
 
 
