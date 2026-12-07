@@ -38,6 +38,14 @@ Tep Open Food Facts goc (1.534.754.270 byte), SHA-256:
 
 ## Cau truc thu muc
 ## Danh sach lop
+| Lop | Tep | Vai tro |
+|---|---|---|
+| `CauHinh` | `src/gia_dinh_duong/cau_hinh.py` | Doc va kiem tra `cau_hinh.yaml`; cung cap seed, thu muc, nguon du lieu va cac muc (`lam_sach`, `phan_tich`). |
+| `BoLamSach` | `src/gia_dinh_duong/lam_sach.py` | Lam sach bang noi qua 8 buoc (xem muc "Quyet dinh lam sach du lieu"). |
+| `BoUocLuong` | `src/gia_dinh_duong/phan_tich.py` | Uoc luong ty so trung vi hang E chia hang A kem khoang tin cay 95% bang bootstrap (`ty_so_hang`); tinh chi so gia theo nhom (`ty_so_gia`). |
+| `BoPhanTich` | `src/gia_dinh_duong/phan_tich.py` | Loc hang va nhom du dieu kien, goi `BoUocLuong` cho tung thuoc do va tra loi cau hoi phan tich (`tra_loi_cau_hoi`). |
+| `LoiCauHinh` | `src/gia_dinh_duong/lop_co_so.py` | Ngoai le khi cau hinh thieu hoac sai. |
+| `LoiPhanTich` | `src/gia_dinh_duong/lop_co_so.py` | Ngoai le khi du lieu hoac tham so phan tich khong hop le. |
 ## Quyet dinh lam sach du lieu
 
 Bang noi 49 880 dong, 41 cot duoc lam sach qua 8 buoc trong `BoLamSach` (`src/gia_dinh_duong/lam_sach.py`); ban nhap tung buoc nam o Phan 2 cua `notebooks/1.0-khao-sat-ban-dau.ipynb`. Moi nguong lay tu muc `lam_sach` trong `cau_hinh.yaml`, khong viet cung trong ma. Bang duoi liet ke khuyet tat theo thu tu buoc xu ly; so lieu do tren bang tho, hoac tren phan con lai sau cac buoc truoc (co ghi chu).
@@ -68,4 +76,9 @@ Bang noi 49 880 dong, 41 cot duoc lam sach qua 8 buoc trong `BoLamSach` (`src/gi
 - `nhom_hang` thieu (15,1%) thi bo dong do khi so sanh trong cung nhom.
 - `ngoai_lai_gia` chi la co, chua loai dong nao.
 ## Ket qua chinh
+| Thuoc do | Ty so E/A | Can duoi (2,5%) | Can tren (97,5%) |
+|---|---|---|---|
+| `gia_100kcal` | `0.6239234539840832` | `0.591835565082528` | `0.6599044306234154` |
+| `gia_10g_protein` | `2.458715611358915` | `2.334979879296645` | `2.615384615384615` |
+| `gia_10g_duong` | `0.2517011049378862` | `0.23268876352929244` | `0.2660550268267757` |
 ## Moi truong
