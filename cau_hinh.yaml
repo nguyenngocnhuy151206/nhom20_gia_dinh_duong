@@ -73,5 +73,20 @@ lam_sach:
     protein_100g: [0, 100]
     muoi_100g: [0, 100]
 
-phan_tich: {} # D dien: so lan bootstrap, nguong mau toi thieu, so dong toi thieu cua nhom hang, ...
+phan_tich:
+  cot_hang: sp_nutriscore
+  hang_thap: E
+  hang_cao: A
+  cot_gia: gia
+  cot_nhom_hang: nhom_hang
+  cot_nhom_do: nhom_do
+  so_lan: 1000
+  muc_tin_cay: 0.95
+  mau_toi_thieu: 10
+  so_dong_toi_thieu: 30
+  thuoc_do:
+    100kcal: gia_100kcal
+    10g_protein: gia_10g_protein
+    10g_duong: gia_10g_duong
+# D dien: so lan bootstrap, nguong mau toi thieu, so dong toi thieu cua nhom hang, ...
 bieu_do: {} # C dien neu can (kich thuoc hinh, dinh dang, ...)
