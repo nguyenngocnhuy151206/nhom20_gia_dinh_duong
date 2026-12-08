@@ -95,7 +95,7 @@ def giai_doan_phan_tich(cau_hinh: CauHinh, tom_tat: dict[str, Any]) -> None:
 
     muc = cau_hinh.muc("phan_tich")
     sach = pd.read_pickle(cau_hinh.thu_muc("processed") / TEN_BANG_SACH)
-    bo_phan_tich = BoPhanTich(BoUocLuong(int(muc["so_lan"]), cau_hinh.seed, int(muc["mau_toi_thieu"])),cau_hinh)
+    bo_phan_tich = BoPhanTich(BoUocLuong(int(muc["so_lan"]), cau_hinh.seed),cau_hinh)
     ket_qua = bo_phan_tich.tra_loi_cau_hoi(sach)
 
     bang_theo_hang = ket_qua.pop("bang_theo_hang")
