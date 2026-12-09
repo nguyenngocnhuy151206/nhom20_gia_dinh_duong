@@ -8,7 +8,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from gia_dinh_duong.cau_hinh import THU_MUC_GOC, CauHinh
+from gia_dinh_duong.cau_hinh import CauHinh
 from gia_dinh_duong.lop_co_so import (
     LoiCauHinh,
     LoiDoAn,
@@ -313,8 +313,8 @@ def test_nguon_gia_doc_du_so_dong() -> None:
     """
     nguon = NguonGia(MAU / "gia_eur")
     bang = nguon.doc()
-    assert len(bang) == 5
-    assert len(nguon) == 5
+    assert len(bang) == 54
+    assert len(nguon) == 54
     assert bang.shape[1] == 24
     assert "owner" not in bang.columns
 
@@ -564,11 +564,10 @@ def test_nap_du_lieu_mau_giu_so_dong_bang_gia() -> None:
     Ngoai le:
         Khong co.
     """
-    cau_hinh = CauHinh.tu_tep(THU_MUC_GOC / "cau_hinh.yaml")
-    bang = nap_du_lieu(MAU, cau_hinh)
-    assert len(bang) == 5
-    assert bang["ma_vach_chuan"].notna().sum() == 4  # dong CATEGORY khong co ma vach
-    assert bang["sp_nutriscore"].notna().sum() == 3  # id 1, 2, 5 khop san pham
+    bang = nap_du_lieu(MAU)
+    assert len(bang) == 54
+    assert bang["ma_vach_chuan"].notna().sum() == 53
+    assert bang["sp_nutriscore"].notna().sum() == 52
     assert "nang_luong_kcal_100g" in bang.columns
     assert "energy-kcal_100g" not in bang.columns
 
@@ -585,9 +584,8 @@ def test_nap_du_lieu_thieu_thu_muc(tmp_path: Path) -> None:
     Ngoai le:
         Khong co.
     """
-    cau_hinh = CauHinh.tu_tep(THU_MUC_GOC / "cau_hinh.yaml")
     with pytest.raises(LoiNapDuLieu):
-        nap_du_lieu(tmp_path, cau_hinh)
+        nap_du_lieu(tmp_path)
 
 
 def test_nguon_san_pham_doi_ten_cot() -> None:
