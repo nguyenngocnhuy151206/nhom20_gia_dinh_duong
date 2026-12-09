@@ -9,9 +9,6 @@ from typing import Any
 
 import numpy as np
 import pandas as pd
-from sklearn.base import clone
-from sklearn.impute import SimpleImputer
-from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 
 from .cau_hinh import CauHinh
@@ -24,7 +21,6 @@ class BoLamSach:
     """Bo lam sach du lieu bang noi theo cau hinh cua do an.
 
     Tham so:
-        chuan_bi: pipeline sklearn dung de dien thieu cac cot dinh duong phu.
         cau_hinh: doi tuong cau hinh cua do an.
 
     Tra ve:
@@ -34,11 +30,10 @@ class BoLamSach:
         Khong co.
     """
 
-    def __init__(self, chuan_bi: Pipeline, cau_hinh: CauHinh) -> None:
-        """Khoi tao bo lam sach voi pipeline chuan bi va cau hinh.
+    def __init__(self, cau_hinh: CauHinh) -> None:
+        """Khoi tao bo lam sach voi cau hinh.
 
         Tham so:
-            chuan_bi: pipeline sklearn chuan bi du lieu.
             cau_hinh: doi tuong cau hinh da kiem tra.
 
         Tra ve:
@@ -47,7 +42,6 @@ class BoLamSach:
         Ngoai le:
             Khong co.
         """
-        self._chuan_bi = chuan_bi
         self._muc = cau_hinh.muc("lam_sach")
         self._nhat_ky: list[tuple[str, int]] = []
 
@@ -59,13 +53,12 @@ class BoLamSach:
             cau_hinh: doi tuong cau hinh da kiem tra.
 
         Tra ve:
-            Doi tuong BoLamSach da dung san pipeline dien thieu.
+            Doi tuong BoLamSach.
 
         Ngoai le:
             Khong co.
         """
-        chuan_bi = Pipeline(steps=[("dien_trung_vi", SimpleImputer(strategy="median"))])
-        return cls(chuan_bi=chuan_bi, cau_hinh=cau_hinh)
+        return cls(cau_hinh=cau_hinh)
 
     @property
     def nhat_ky(self) -> list[tuple[str, int]]:
@@ -121,14 +114,13 @@ class BoLamSach:
             "don_vi_gia",
             "khoi_luong",
             "don_vi_khoi_luong",
-            "nutriscore",
-            "nhan_danh_muc",
+            self._lay("cot_hang"),
+            self._lay("cot_nhom_hang_nguon"),
             "nang_luong_kcal_100g",
             "protein_100g",
             "duong_100g",
             *self._lay("khoa_trung"),
             *self._lay("cot_chu"),
-            *self._lay("cot_dien_thieu"),
             *self._lay("khoang_hop_le"),
         }
         thieu = sorted(cot_bat_buoc - set(df.columns))
@@ -140,17 +132,6 @@ class BoLamSach:
         so_dong = len(df)
         self._nhat_ky.append((ten_buoc, so_dong))
         logger.info("Buoc %s: con %d dong", ten_buoc, so_dong)
-
-    def _trich_nhom_hang(self, danh_sach: Any, cap: int, tien_to: str) -> Any:
-        """Lay the co tien to tien_to o cap cap (tu 1; ngan hon thi lay the cuoi)."""
-        if not isinstance(danh_sach, (list, tuple, np.ndarray)) or len(danh_sach) == 0:
-            return np.nan
-        cac_the = [str(the).strip() for the in danh_sach if pd.notna(the) and str(the).strip()]
-        the_tieng_anh = [the for the in cac_the if the.startswith(tien_to)]
-        if not the_tieng_anh:
-            return np.nan
-        vi_tri = min(max(cap - 1, 0), len(the_tieng_anh) - 1)
-        return the_tieng_anh[vi_tri]
 
     def _buoc_1_bo_trung(self, df: pd.DataFrame) -> pd.DataFrame:
         """Buoc 1: Bo ban ghi trung theo id_gia va to hop khoa_trung."""
@@ -200,7 +181,7 @@ class BoLamSach:
         ].copy()
 
     def _buoc_4_chuan_thieu_va_nutriscore(self, df: pd.DataFrame) -> pd.DataFrame:
-        """Buoc 4: Thay gia tri thieu an thanh NaN va chuan hoa nutriscore."""
+        """Buoc 4: Thay gia tri thieu an thanh NaN va chuan hoa cot hang Nutri-Score (cot_hang)."""
         ket_qua = df.copy()
         thieu_an = set(self._lay("gia_tri_thieu_an"))
         for cot in ket_qua.columns:
@@ -216,11 +197,12 @@ class BoLamSach:
                     )
                 )
 
+        cot_hang = str(self._lay("cot_hang"))
         hang_hop_le = {str(hang).lower() for hang in self._lay("hang_nutriscore")}
-        hang_chuan = ket_qua["nutriscore"].apply(
+        hang_chuan = ket_qua[cot_hang].apply(
             lambda gia_tri: gia_tri.strip().lower() if isinstance(gia_tri, str) else np.nan
         )
-        ket_qua["nutriscore"] = hang_chuan.where(hang_chuan.isin(hang_hop_le), np.nan)
+        ket_qua[cot_hang] = hang_chuan.where(hang_chuan.isin(hang_hop_le), np.nan)
         return ket_qua
 
     def _buoc_5_chuan_hoa_chu(self, df: pd.DataFrame) -> pd.DataFrame:
@@ -278,49 +260,37 @@ class BoLamSach:
         return ket_qua
 
     def _gan_nhom_hang(self, df: pd.DataFrame) -> pd.DataFrame:
-        """Tao cot nhom_hang tu nhan_danh_muc theo cap_danh_muc."""
+        """Tao cot nhom_hang bang cach chep cot nhom PNNS (cot_nhom_hang_nguon)."""
         ket_qua = df.copy()
-        cap_danh_muc = int(self._lay("cap_danh_muc"))
-        if cap_danh_muc < 1:
-            raise LoiLamSach("cap_danh_muc phai lon hon hoac bang 1 (cap 1 la the dau tien)")
-        tien_to = str(self._lay("tien_to_danh_muc"))
-        ket_qua["nhom_hang"] = ket_qua["nhan_danh_muc"].apply(
-            lambda danh_sach: self._trich_nhom_hang(danh_sach, cap_danh_muc, tien_to)
-        )
+        ket_qua["nhom_hang"] = ket_qua[str(self._lay("cot_nhom_hang_nguon"))]
         return ket_qua
 
     def _danh_dau_ngoai_lai(self, df: pd.DataFrame) -> pd.DataFrame:
-        """Danh dau ngoai_lai_gia bang StandardScaler theo tung nhom_do."""
+        """Danh dau ngoai_lai_gia bang StandardScaler tren log(gia_chuan)
+        theo tung (nhom_hang, nhom_do)."""
         ket_qua = df.copy()
         nguong_ngoai_lai = float(self._lay("nguong_ngoai_lai"))
+        nhom_toi_thieu = int(self._lay("nhom_toi_thieu_ngoai_lai"))
+        log_gia = np.log(ket_qua["gia_chuan"])
         ngoai_lai = pd.Series(False, index=ket_qua.index, dtype=bool)
-        for nhom in sorted(ket_qua["nhom_do"].dropna().unique()):
-            dong_nhom = (ket_qua["nhom_do"] == nhom) & ket_qua["gia_chuan"].notna()
-            if dong_nhom.sum() >= 2:
-                gia_tri = ket_qua.loc[dong_nhom, ["gia_chuan"]].to_numpy(dtype=float)
+        co_du = ket_qua["nhom_hang"].notna() & ket_qua["nhom_do"].notna() & log_gia.notna()
+        for _, chi_so in ket_qua[co_du].groupby(["nhom_hang", "nhom_do"]).groups.items():
+            if len(chi_so) >= nhom_toi_thieu:
+                gia_tri = log_gia.loc[chi_so].to_numpy(dtype=float).reshape(-1, 1)
                 diem_chuan = StandardScaler().fit_transform(gia_tri).ravel()
-                ngoai_lai.loc[dong_nhom] = np.abs(diem_chuan) > nguong_ngoai_lai
+                ngoai_lai.loc[chi_so] = np.abs(diem_chuan) > nguong_ngoai_lai
         ket_qua["ngoai_lai_gia"] = ngoai_lai
         return ket_qua
 
     def _buoc_7_tao_cot_dan_xuat(self, df: pd.DataFrame) -> pd.DataFrame:
-        """Buoc 7: Tao 7 cot dan xuat va danh dau ngoai lai gia theo tung nhom_do."""
+        """Buoc 7: Tao 7 cot dan xuat va danh dau ngoai lai gia theo tung (nhom_hang, nhom_do)."""
         ket_qua, khoi_luong_an_toan = self._tinh_gia_chuan(df)
         ket_qua = self._tinh_chi_phi_dinh_duong(ket_qua, khoi_luong_an_toan)
         ket_qua = self._gan_nhom_hang(ket_qua)
         return self._danh_dau_ngoai_lai(ket_qua)
 
-    def _buoc_8_dien_thieu(self, df: pd.DataFrame) -> pd.DataFrame:
-        """Buoc 8: Dien thieu bang pipeline sklearn cho cot_dien_thieu."""
-        ket_qua = df.copy()
-        cot_dien_thieu = list(self._lay("cot_dien_thieu"))
-        cot_co_du_lieu = [cot for cot in cot_dien_thieu if ket_qua[cot].notna().any()]
-        if cot_co_du_lieu and len(ket_qua) > 0:
-            ket_qua[cot_co_du_lieu] = clone(self._chuan_bi).fit_transform(ket_qua[cot_co_du_lieu])
-        return ket_qua
-
     def lam_sach(self, df: pd.DataFrame) -> pd.DataFrame:
-        """Thuc hien quy trinh 8 buoc lam sach tren bang noi.
+        """Thuc hien quy trinh 7 buoc lam sach tren bang noi.
 
         Tham so:
             df: bang du lieu sau buoc nap.
@@ -341,7 +311,6 @@ class BoLamSach:
             ("chuan_hoa_chu", self._buoc_5_chuan_hoa_chu),
             ("loc_khoang_dinh_duong", self._buoc_6_loc_khoang_dinh_duong),
             ("tao_cot_dan_xuat", self._buoc_7_tao_cot_dan_xuat),
-            ("dien_thieu_pipeline", self._buoc_8_dien_thieu),
         ]
         ket_qua = df.copy()
         for ten_buoc, ham_buoc in cac_buoc:

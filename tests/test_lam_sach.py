@@ -15,6 +15,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from gia_dinh_duong.cau_hinh import CauHinh
 from gia_dinh_duong.lam_sach import BoLamSach, lam_sach, thong_ke_lam_sach
 from gia_dinh_duong.lop_co_so import LoiDoAn, LoiLamSach
+from gia_dinh_duong.nap import nap_du_lieu
+
+MAU = Path(__file__).resolve().parent / "du_lieu_mau"
 
 
 def _bang_mau() -> pd.DataFrame:
@@ -41,7 +44,21 @@ def _bang_mau() -> pd.DataFrame:
             "gia": [2.5, 2.5, 4.0, 0.0, 3.0],
             "khoi_luong": [500.0, 500.0, 1000.0, 250.0, 500.0],
             "don_vi_khoi_luong": ["g", "g", "ml", "g", "g"],
-            "nutriscore": ["A", "A", "unknown", "e", "b"],
+            "sp_nutriscore": ["A", "A", "unknown", "e", "b"],
+            "sp_pnns_1": [
+                "Milk and dairy products",
+                "Milk and dairy products",
+                "Beverages",
+                "Sugary snacks",
+                "Fruits and vegetables",
+            ],
+            "sp_pnns_2": [
+                "Milk and yogurt",
+                "Milk and yogurt",
+                "Waters and flavored waters",
+                "Biscuits and cakes",
+                "Fruits",
+            ],
             "thuong_hieu": ["  Danone ", "  Danone ", "DANONE", "Nestlé", "Lidl"],
             "chuoi": ["Carrefour", "Carrefour", "carrefour ", "Auchan", "Lidl"],
             "nhan_danh_muc": [
@@ -139,7 +156,8 @@ def test_loi_lam_sach_ke_thua_loi_do_an() -> None:
 
 
 def test_lam_sach_bang_thuong() -> None:
-    """Kiem tra ca thuong: bo trung, giu chi muc goc, cot dan xuat va nutriscore dung.
+    """Kiem tra ca thuong: bo trung, giu chi muc goc, cot dan xuat,
+        hang Nutri-Score va nhom hang dung.
 
     Tham so:
         Khong co.
@@ -158,12 +176,14 @@ def test_lam_sach_bang_thuong() -> None:
     assert ket_qua.loc[101, "gia_100kcal"] == pytest.approx(0.5)
     assert ket_qua.loc[101, "gia_10g_protein"] == pytest.approx(1.25)
     assert ket_qua.loc[101, "gia_10g_duong"] == pytest.approx(0.5)
-    assert ket_qua.loc[101, "nutriscore"] == "a"
+    cot_hang = _muc_lam_sach()["cot_hang"]
+    assert ket_qua.loc[101, cot_hang] == "a"
+    assert ket_qua.loc[101, "nhom_hang"] == "Milk and yogurt"
     # dong 103: 4 EUR cho 1000 ml; duong 0 nen khong tinh duoc gia_10g_duong
     assert ket_qua.loc[103, "nhom_do"] == "lit"
     assert ket_qua.loc[103, "gia_chuan"] == pytest.approx(4.0)
     assert pd.isna(ket_qua.loc[103, "gia_10g_duong"])
-    assert pd.isna(ket_qua.loc[103, "nutriscore"])  # "unknown" thanh NaN
+    assert pd.isna(ket_qua.loc[103, cot_hang])  # "unknown" thanh NaN
 
 
 def test_lam_sach_bang_rong_va_mot_dong() -> None:
@@ -298,8 +318,8 @@ def test_lam_sach_ngoai_lai_chi_danh_dau() -> None:
     assert int(ket_qua["ngoai_lai_gia"].sum()) == 1
 
 
-def test_lam_sach_dien_thieu_khong_dien_cot_cau_hoi() -> None:
-    """Kiem tra cot phu duoc dien, cot cau hoi (nang luong, protein, duong, nutriscore) giu NaN.
+def test_lam_sach_ngoai_lai_nhom_nho_khong_gan_co() -> None:
+    """Kiem tra ca bien: nhom it hon nhom_toi_thieu_ngoai_lai dong thi khong gan co, du gia rat cao.
 
     Tham so:
         Khong co.
@@ -310,35 +330,77 @@ def test_lam_sach_dien_thieu_khong_dien_cot_cau_hoi() -> None:
     Ngoai le:
         Khong co.
     """
+    so_dong = int(_muc_lam_sach()["nhom_toi_thieu_ngoai_lai"]) - 2
+    mot = _bang_mau().iloc[[0]]
+    cac_dong = [
+        mot.assign(id_gia=1000 + i, ma_vach_chuan=f"sp{i}", gia=2.5 + 0.01 * i).set_axis([2000 + i])
+        for i in range(so_dong)
+    ]
+    dong_gia_cao = mot.assign(id_gia=9999, ma_vach_chuan="dat", gia=5000.0).set_axis([9999])
+    ket_qua = lam_sach(pd.concat([*cac_dong, dong_gia_cao]))
+    assert not ket_qua["ngoai_lai_gia"].any()
+
+
+def test_lam_sach_ngoai_lai_tinh_trong_tung_nhom_hang() -> None:
+    """Kiem tra gia cao binh thuong cua mot nhom hang khong bi so voi nhom hang re hon.
+
+    Neu tinh chung, 10 dong nhom dat (1/16 so dong, gia gap 100 lan) se co diem z > 3;
+    tinh rieng tung nhom thi khong dong nao bi gan co.
+
+    Tham so:
+        Khong co.
+
+    Tra ve:
+        Khong co.
+
+    Ngoai le:
+        Khong co.
+    """
+    cot_nguon = _muc_lam_sach()["cot_nhom_hang_nguon"]
+    mot = _bang_mau().iloc[[0]]
+    nhom_re = [
+        mot.assign(id_gia=1000 + i, ma_vach_chuan=f"re{i}", gia=2.5 + 0.01 * (i % 10)).set_axis(
+            [2000 + i]
+        )
+        for i in range(150)
+    ]
+    nhom_dat = [
+        mot.assign(id_gia=5000 + i, ma_vach_chuan=f"dat{i}", gia=250.0 + i)
+        .assign(**{cot_nguon: "Nhom dat"})
+        .set_axis([6000 + i])
+        for i in range(10)
+    ]
+    ket_qua = lam_sach(pd.concat([*nhom_re, *nhom_dat]))
+    assert len(ket_qua) == 160
+    assert not ket_qua["ngoai_lai_gia"].any()
+
+
+def test_lam_sach_cot_toan_gia_tri_thieu() -> None:
+    """Kiem tra ca bien: cot duong va cot nhom toan NaN thi khong loi, cot dan xuat la NaN.
+
+    Tham so:
+        Khong co.
+
+    Tra ve:
+        Khong co.
+
+    Ngoai le:
+        Khong co.
+    """
+    cot_nguon = _muc_lam_sach()["cot_nhom_hang_nguon"]
     bang = _bang_mau()
-    bang.loc[103, "nutriscore"] = None
-    bang.loc[103, ["nang_luong_kcal_100g", "protein_100g", "duong_100g"]] = np.nan
+    bang["duong_100g"] = np.nan
+    bang[cot_nguon] = np.nan
     ket_qua = lam_sach(bang)
-    assert ket_qua.loc[103, "chat_beo_100g"] == pytest.approx(3.0)
-    for cot in ("nutriscore", "nang_luong_kcal_100g", "protein_100g", "duong_100g"):
-        assert pd.isna(ket_qua.loc[103, cot])
+    assert list(ket_qua.index) == [101, 103]
+    assert ket_qua["gia_10g_duong"].isna().all()
+    assert ket_qua["nhom_hang"].isna().all()
+    assert not ket_qua["ngoai_lai_gia"].any()
+    assert ket_qua.loc[101, "gia_100kcal"] == pytest.approx(0.5)
 
 
-def test_lam_sach_nhom_hang_theo_cap_danh_muc() -> None:
-    """Kiem tra nhom_hang lay the `en:` o cap_danh_muc (dem tu 1, doc tu cau hinh).
-
-    Tham so:
-        Khong co.
-
-    Tra ve:
-        Khong co.
-
-    Ngoai le:
-        Khong co.
-    """
-    cap = int(_muc_lam_sach()["cap_danh_muc"])
-    bang = _bang_mau()
-    bang.at[101, "nhan_danh_muc"] = [f"en:the{thu_tu}" for thu_tu in range(1, cap + 3)]
-    assert lam_sach(bang).loc[101, "nhom_hang"] == f"en:the{cap}"
-
-
-def test_lam_sach_nhom_hang_danh_sach_ngan_hon_cap() -> None:
-    """Kiem tra ca bien: danh sach the ngan hon cap_danh_muc thi lay the `en:` cuoi.
+def test_lam_sach_nhom_hang_lay_tu_cot_pnns() -> None:
+    """Kiem tra nhom_hang chep tu cot_nhom_hang_nguon; 'unknown' thanh NaN.
 
     Tham so:
         Khong co.
@@ -349,33 +411,12 @@ def test_lam_sach_nhom_hang_danh_sach_ngan_hon_cap() -> None:
     Ngoai le:
         Khong co.
     """
-    cap = int(_muc_lam_sach()["cap_danh_muc"])
+    cot_nguon = _muc_lam_sach()["cot_nhom_hang_nguon"]
     bang = _bang_mau()
-    bang.at[101, "nhan_danh_muc"] = [f"en:the{thu_tu}" for thu_tu in range(1, cap)] or ["en:the1"]
-    danh_sach_ngan = bang.at[101, "nhan_danh_muc"]
-    assert lam_sach(bang).loc[101, "nhom_hang"] == danh_sach_ngan[-1]
-
-
-def test_lam_sach_nhom_hang_bo_qua_the_khong_phai_en() -> None:
-    """Kiem tra ca bien: the khong phai `en:` bi bo qua; khong con the `en:` nao thi la NaN.
-
-    Tham so:
-        Khong co.
-
-    Tra ve:
-        Khong co.
-
-    Ngoai le:
-        Khong co.
-    """
-    cap = int(_muc_lam_sach()["cap_danh_muc"])
-    the_en = ["en:beverages", "en:waters"]
-    bang = _bang_mau()
-    bang.at[101, "nhan_danh_muc"] = ["fr:boissons", "fr:eaux"]
-    bang.at[103, "nhan_danh_muc"] = ["fr:boissons", *the_en]
+    bang.loc[103, cot_nguon] = "unknown"
     ket_qua = lam_sach(bang)
-    assert pd.isna(ket_qua.loc[101, "nhom_hang"])
-    assert ket_qua.loc[103, "nhom_hang"] == the_en[min(cap, len(the_en)) - 1]
+    assert ket_qua.loc[101, "nhom_hang"] == bang.loc[101, cot_nguon]
+    assert pd.isna(ket_qua.loc[103, "nhom_hang"])
 
 
 def test_lam_sach_nang_luong_duoi_nguong() -> None:
@@ -432,7 +473,7 @@ def test_lam_sach_protein_va_duong_duoi_nguong(
     assert duoi.loc[101, cot_nguon] == pytest.approx(nguong - 0.01)
 
     bang.loc[101, cot_nguon] = nguong
-    assert lam_sach(bang).loc[101, cot_gia] > 0
+    assert float(lam_sach(bang).loc[101, cot_gia]) > 0
 
 
 def test_lam_sach_khoi_luong_bang_0_hoac_don_vi_la() -> None:
@@ -488,54 +529,13 @@ def test_lam_sach_nutriscore_ngoai_hang_hop_le() -> None:
     Ngoai le:
         Khong co.
     """
+    cot_hang = _muc_lam_sach()["cot_hang"]
     bang = _bang_mau()
-    bang.loc[101, "nutriscore"] = "z"
-    bang.loc[103, "nutriscore"] = " E "
+    bang.loc[101, cot_hang] = "z"
+    bang.loc[103, cot_hang] = " E "
     ket_qua = lam_sach(bang)
-    assert pd.isna(ket_qua.loc[101, "nutriscore"])
-    assert ket_qua.loc[103, "nutriscore"] == "e"
-
-
-def test_lam_sach_dien_thieu_dung_trung_vi() -> None:
-    """Kiem tra o thieu duoc dien bang trung vi (khong phai trung binh) cua cot.
-
-    Tham so:
-        Khong co.
-
-    Tra ve:
-        Khong co.
-
-    Ngoai le:
-        Khong co.
-    """
-    mot = _bang_mau().iloc[[0]]
-    cac_chat_beo = [1.0, 2.0, 9.0, np.nan]
-    cac_dong = [
-        mot.assign(
-            id_gia=500 + thu_tu, ma_vach_chuan=f"sp{thu_tu}", chat_beo_100g=chat_beo
-        ).set_axis([500 + thu_tu])
-        for thu_tu, chat_beo in enumerate(cac_chat_beo)
-    ]
-    ket_qua = lam_sach(pd.concat(cac_dong))
-    assert ket_qua.loc[503, "chat_beo_100g"] == pytest.approx(2.0)
-
-
-def test_lam_sach_cot_dien_thieu_toan_nan() -> None:
-    """Kiem tra ca bien: cot can dien thieu ma toan NaN thi giu nguyen NaN, khong gay loi.
-
-    Tham so:
-        Khong co.
-
-    Tra ve:
-        Khong co.
-
-    Ngoai le:
-        Khong co.
-    """
-    bang = _bang_mau()
-    bang["muoi_100g"] = np.nan
-    ket_qua = lam_sach(bang)
-    assert ket_qua["muoi_100g"].isna().all()
+    assert pd.isna(ket_qua.loc[101, cot_hang])
+    assert ket_qua.loc[103, cot_hang] == "e"
 
 
 @pytest.mark.parametrize(
@@ -545,7 +545,9 @@ def test_lam_sach_cot_dien_thieu_toan_nan() -> None:
         "protein_toi_thieu",
         "duong_toi_thieu",
         "quoc_gia",
-        "cap_danh_muc",
+        "cot_hang",
+        "cot_nhom_hang_nguon",
+        "nhom_toi_thieu_ngoai_lai",
         "don_vi_gia_loai",
     ],
 )
@@ -563,23 +565,6 @@ def test_lam_sach_thieu_khoa_cau_hinh(khoa: str) -> None:
     """
     muc = dict(_muc_lam_sach())
     del muc[khoa]
-    with pytest.raises(LoiLamSach):
-        BoLamSach.tu_cau_hinh(_CauHinhGia(muc)).lam_sach(_bang_mau())
-
-
-def test_lam_sach_cap_danh_muc_khong_hop_le() -> None:
-    """Kiem tra ca bien: cap_danh_muc nho hon 1 thi nem LoiLamSach.
-
-    Tham so:
-        Khong co.
-
-    Tra ve:
-        Khong co.
-
-    Ngoai le:
-        Khong co.
-    """
-    muc = {**_muc_lam_sach(), "cap_danh_muc": 0}
     with pytest.raises(LoiLamSach):
         BoLamSach.tu_cau_hinh(_CauHinhGia(muc)).lam_sach(_bang_mau())
 
@@ -624,8 +609,8 @@ def test_lam_sach_khoi_luong_khong_duong_thanh_nan() -> None:
     assert ket_qua["gia_chuan"].isna().all()
 
 
-def test_lam_sach_nhan_danh_muc_thieu_hoac_rong() -> None:
-    """Kiem tra ca bien: nhan_danh_muc la NaN hoac danh sach rong thi nhom_hang la NaN.
+def test_lam_sach_nhom_hang_thieu() -> None:
+    """Kiem tra ca bien: cot nhom nguon la NaN hoac chuoi rong thi nhom_hang la NaN, dong van giu.
 
     Tham so:
         Khong co.
@@ -636,16 +621,17 @@ def test_lam_sach_nhan_danh_muc_thieu_hoac_rong() -> None:
     Ngoai le:
         Khong co.
     """
+    cot_nguon = _muc_lam_sach()["cot_nhom_hang_nguon"]
     bang = _bang_mau()
-    bang.at[101, "nhan_danh_muc"] = np.nan
-    bang.at[103, "nhan_danh_muc"] = []
+    bang.loc[101, cot_nguon] = np.nan
+    bang.loc[103, cot_nguon] = ""
     ket_qua = lam_sach(bang)
     assert list(ket_qua.index) == [101, 103]
     assert ket_qua["nhom_hang"].isna().all()
 
 
-def test_lam_sach_nhom_hang_doi_tien_to_cau_hinh() -> None:
-    """Kiem tra tien_to_danh_muc va cap_danh_muc duoc doc tu cau hinh, khong viet cung.
+def test_lam_sach_nhom_hang_doi_cot_nguon_cau_hinh() -> None:
+    """Kiem tra cot_nhom_hang_nguon duoc doc tu cau hinh, khong viet cung.
 
     Tham so:
         Khong co.
@@ -656,11 +642,9 @@ def test_lam_sach_nhom_hang_doi_tien_to_cau_hinh() -> None:
     Ngoai le:
         Khong co.
     """
-    muc = {**_muc_lam_sach(), "tien_to_danh_muc": "fr:", "cap_danh_muc": 1}
-    bang = _bang_mau()
-    bang.at[101, "nhan_danh_muc"] = ["en:dairies", "fr:laits", "fr:yaourts"]
-    ket_qua = BoLamSach.tu_cau_hinh(_CauHinhGia(muc)).lam_sach(bang)
-    assert ket_qua.loc[101, "nhom_hang"] == "fr:laits"
+    muc = {**_muc_lam_sach(), "cot_nhom_hang_nguon": "sp_pnns_1"}
+    ket_qua = BoLamSach.tu_cau_hinh(_CauHinhGia(muc)).lam_sach(_bang_mau())
+    assert ket_qua.loc[101, "nhom_hang"] == "Milk and dairy products"
 
 
 def test_lam_sach_khoa_trung_rong() -> None:
@@ -806,6 +790,38 @@ def test_thong_ke_lam_sach_khoa_trung_rong() -> None:
     bo_lam_sach = BoLamSach.tu_cau_hinh(_CauHinhGia(muc))
     thong_ke = bo_lam_sach.thong_ke(truoc, bo_lam_sach.lam_sach(truoc))
     assert thong_ke["ban_ghi_trung"] == 1  # chi dong id_gia = 1 lap lai
+
+
+def test_thong_ke_lam_sach_bat_bien_tep_mau() -> None:
+    """Kiem tra bat bien: thong_ke_lam_sach tren tep mau khop so lieu tinh tay.
+
+    Tham so:
+        Khong co.
+
+    Tra ve:
+        Khong co.
+
+    Ngoai le:
+        Khong co.
+    """
+    truoc = nap_du_lieu(MAU)
+    sau = lam_sach(truoc)
+    # Tinh tay tren tests/du_lieu_mau (54 luot ghi gia):
+    # gia_tri_thieu = 3: hang "unknown" cua nuoc ngot (1 luot);
+    #   pnns_1 va pnns_2 "unknown" cua compote (1 luot, 2 o)
+    # ban_ghi_trung = 2: luot id 1 lap lai; mot luot khac id nhung trung bo khoa voi luot id 4
+    # kieu_sai = 2: gia "1,2" va ngay "2025-13-01"
+    # danh_muc_chuan_hoa = 3: "Marque D", "MARQUE D", "  Marque D " gop con 1 (giam 2);
+    #   "Chaine 1", "chaine 1 " gop con 1 (giam 1)
+    assert thong_ke_lam_sach(truoc, sau) == {
+        "gia_tri_thieu": 3,
+        "ban_ghi_trung": 2,
+        "kieu_sai": 2,
+        "danh_muc_chuan_hoa": 3,
+    }
+    # 54 -> bo trung con 52 -> loc dieu kien con 48 (CATEGORY, khong quoc gia, Bi, KILOGRAM)
+    # -> ep kieu con 46 (ngay sai, gia bang 0)
+    assert len(sau) == 46
 
 
 # ---------- cac thanh phan phu ----------
