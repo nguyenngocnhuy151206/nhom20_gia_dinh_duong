@@ -310,12 +310,12 @@ class BoNoiBang:
         return ket_qua
 
 
-def nap_du_lieu(duong_dan: str | Path, cau_hinh: CauHinh | None = None) -> pd.DataFrame:
-    """Nap hai nguon trong thu muc du lieu tho va tra ve mot bang da noi (khong ghi tep).
+def nap_theo_cau_hinh(duong_dan: str | Path, cau_hinh: CauHinh) -> pd.DataFrame:
+    """Nap hai nguon trong thu muc du lieu tho theo cau hinh cho truoc (khong ghi tep).
 
     Tham so:
         duong_dan: thu muc chua du lieu tho (ten tep con lay tu cau hinh).
-        cau_hinh: cau hinh da kiem tra; neu bo trong thi tim cau_hinh.yaml mac dinh.
+        cau_hinh: cau hinh da kiem tra.
 
     Tra ve:
         Bang gia da noi voi san pham theo ma vach.
@@ -323,9 +323,7 @@ def nap_du_lieu(duong_dan: str | Path, cau_hinh: CauHinh | None = None) -> pd.Da
     Ngoai le:
         LoiNapDuLieu: khi khong doc duoc mot trong hai nguon.
         LoiHopNhat: khi phep noi khong hop le.
-        LoiCauHinh: khi khong tim thay hoac khong hop le cau_hinh.yaml.
     """
-    cau_hinh = cau_hinh if cau_hinh is not None else CauHinh.mac_dinh()
     goc = Path(duong_dan)
     muc_gia = cau_hinh.nguon("gia")
     nguon_gia = NguonGia(goc / muc_gia["duong_dan"], str(muc_gia["ten"]))
@@ -337,3 +335,20 @@ def nap_du_lieu(duong_dan: str | Path, cau_hinh: CauHinh | None = None) -> pd.Da
     bang = bo_noi.noi(gia, san_pham)
     logger.info("Nap du lieu xong: %d dong", len(bang))
     return bang
+
+
+def nap_du_lieu(duong_dan: str | Path) -> pd.DataFrame:
+    """Nap hai nguon trong thu muc du lieu tho theo cau hinh mac dinh (khong ghi tep).
+
+    Tham so:
+        duong_dan: thu muc chua du lieu tho (ten tep con lay tu cau hinh mac dinh).
+
+    Tra ve:
+        Bang gia da noi voi san pham theo ma vach.
+
+    Ngoai le:
+        LoiNapDuLieu: khi khong doc duoc mot trong hai nguon.
+        LoiHopNhat: khi phep noi khong hop le.
+        LoiCauHinh: khi khong tim thay hoac khong hop le cau_hinh.yaml.
+    """
+    return nap_theo_cau_hinh(duong_dan, CauHinh.mac_dinh())
