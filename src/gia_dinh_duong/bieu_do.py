@@ -94,7 +94,7 @@ class BieuDo:
             .sort_values()
         )
         fig, ax = plt.subplots(figsize=(8,6))
-        ax.barh(y=so_san_pham.index, x=so_san_pham.to_numpy())
+        ax.barh(y=so_san_pham.index, width=so_san_pham.to_numpy())
         ax.set_xlabel("Số sản phẩm")
         ax.set_ylabel("Danh mục sản phẩm")
         ax.set_title("Các danh mục sản phẩm phổ biến nhất")
@@ -102,6 +102,7 @@ class BieuDo:
 
     def _ve_nutriscore_theo_nhom_hang(self, df: pd.DataFrame, thu_muc_ra: Path) -> Path:
         """Ve cot chong 100% ty le san pham theo hang Nutri-Score cua cac nhom hang dau."""
+        self._kiem_tra_cot(df, ["nhom_hang", "nutriscore"])
         df_loc = pd.unique(df["ma_vach_chuan"])
         so_san_pham = (
             df_loc.groupby("nhom_hang").count("ma_vach_chuan")
@@ -129,9 +130,6 @@ class BieuDo:
     def _ve_co_cau_nutriscore_theo_quy(self, df: pd.DataFrame, thu_muc_ra: Path) -> Path:
         """Ve cot chong 100% the hien ty trong giua cac hang Nutri-Score trong cac quy."""
     
-    def _ve_nhiet_gia_theo_nhom_hang_nutriscore(self, df: pd.DataFrame, thu_muc_ra: Path) -> Path:
-        """Ve ban do nhiet the hien trung vi gia theo nhom hang voi Nutri-Score."""
-
     def _ve_phan_tan_gia_dinh_duong(self, df: pd.DataFrame, thu_muc_ra: Path) -> Path:
         """Ve diem phan tan gia theo ham luong dinh duong tren 100g, mau theo Nutri-Score."""
 
