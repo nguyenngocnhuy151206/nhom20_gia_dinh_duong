@@ -88,14 +88,27 @@ Bảng sạch: **36 805 dòng, 51 cột** (44 cột của bảng nối và 7 c�
 | kieu_sai | Số ô ở cột ngày, giá, khối lượng có giá trị nhưng không ép được về đúng kiểu | 0 |
 | danh_muc_chuan_hoa | Số giá trị chữ khác nhau được gộp nhờ chuẩn hóa (số giá trị khác nhau trước trừ số sau) | 1 161 |
 
-## Ghi chú chất lượng dữ liệu thô
+## Kết quả phân tích
 
-Các bất thường dưới đây quan sát được trên bảng sau bước nạp (xem `notebooks/1.0-khao-sat-ban-dau.ipynb`, Phần 1 mục 5 và Phần 2 mục 2.1) và chưa được xử lý ở bước nạp. Giai đoạn làm sạch chịu trách nhiệm xử lý.
+Phần phân tích không thêm cột vào bảng sạch. Bảng sạch được gộp về mức sản phẩm (mỗi mã vạch một dòng, giá là trung vị các lượt ghi); với mỗi thước đo, chỉ giữ các nhóm `nhom_hang` có ít nhất `so_sp_toi_thieu` sản phẩm hạng A và `so_sp_toi_thieu` sản phẩm hạng E (cấu hình mục `phan_tich`). 
 
-| Cột | Bất thường |
-|---|---|
-| `nang_luong_kcal_100g` | Giá trị lớn hơn 900 kcal/100 g (vượt ngưỡng vật lý) |
-| `duong_100g` | Giá trị lớn hơn 100 g/100 g |
-| `nutriscore`, `sp_nutriscore`, `sp_pnns_1`, `sp_pnns_2` | Giá trị thiếu ẩn dạng chuỗi `unknown`, `not-applicable` (lần lượt 9 160, 8 770, 6 418, 6 418 ô) |
-| (cả bảng) | 1 687 dòng trùng theo bộ khóa `khoa_trung` |
-| `gia`, `khoi_luong` | Giá trị bằng 0 hoặc âm (6 dòng `gia`, 1 407 dòng `khoi_luong`) |
+### `ket_qua/bang/bang_theo_nhom.csv`
+
+Mỗi dòng là một (thước đo, nhóm) đủ điều kiện.
+
+| Cột | Kiểu | Ý nghĩa | Đơn vị | Miền giá trị |
+|---|---|---|---|---|
+| thuoc_do | str | Thước đo: `100kcal`, `10g_protein` hoặc `10g_duong` | không có | 3 giá trị |
+| nhom_hang | str | Nhóm thực phẩm PNNS cấp 2 | không có | các nhóm đủ điều kiện (7–9 nhóm mỗi thước đo) |
+| so_sp_a | int | Số sản phẩm hạng A của nhóm có giá trị ở thước đo này | sản phẩm | ≥ `so_sp_toi_thieu` |
+| so_sp_e | int | Số sản phẩm hạng E của nhóm có giá trị ở thước đo này | sản phẩm | ≥ `so_sp_toi_thieu` |
+| trung_vi_a | float | Trung vị chi phí của các sản phẩm hạng A | EUR trên 100 kcal, 10 g protein hoặc 10 g đường | lớn hơn 0 |
+| trung_vi_e | float | Trung vị chi phí của các sản phẩm hạng E | như `trung_vi_a` | lớn hơn 0 |
+| ty_so | float | Tỷ số `trung_vi_e / trung_vi_a` của nhóm | lần | lớn hơn 0 (dưới 1: E rẻ hơn A) |
+
+### Khóa `ket_qua` trong `ket_qua/tom_tat.json`
+
+| Khóa | Kiểu | Ý nghĩa |
+|---|---|---|
+| ty_so_<thuoc_do> | float | Trung vị các tỷ số nhóm, làm tròn 3 chữ số: sản phẩm E tốn gấp bao nhiêu lần sản phẩm A |
+| khoang_tin_cay_<thuoc_do> | str | Khoảng tin cậy theo `do_tin_cay` (95%) của tỷ số trên, dạng "dưới - trên"; tính bằng bootstrap lấy mẫu lại sản phẩm trong từng nhóm, `so_lan_bootstrap` vòng, hạt giống `seed` |
