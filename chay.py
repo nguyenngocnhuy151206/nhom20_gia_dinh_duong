@@ -24,6 +24,16 @@ TEN_NHAT_KY = "nhat_ky.log"
 TEN_TOM_TAT = "tom_tat.json"
 TEN_BANG_NOI = "bang_noi.pkl"
 TEN_BANG_SACH = "bang_sach.pkl"
+TEN_BANG_THEO_NHOM = "bang_theo_nhom.csv"
+THU_TU_GIUA = (
+    "nguon_du_lieu",
+    "so_dong_tho",
+    "so_dong_sach",
+    "thong_ke_lam_sach",
+    "ket_qua",
+    "hinh",
+    "bang",
+)
 
 
 def giai_doan_nap(cau_hinh: CauHinh, tom_tat: dict[str, Any]) -> None:
@@ -91,9 +101,40 @@ def giai_doan_lam_sach(cau_hinh: CauHinh, tom_tat: dict[str, Any]) -> None:
     )
 
 
+def giai_doan_phan_tich(cau_hinh: CauHinh, tom_tat: dict[str, Any]) -> None:
+    """Tra loi cau hoi tren bang sach, ghi bang theo nhom ra CSV va ket qua so vao tom_tat.
+
+    Tham so:
+        cau_hinh: cau hinh da kiem tra.
+        tom_tat: tu dien tom tat, giai doan nay them cac khoa cua no vao.
+
+    Tra ve:
+        Khong co.
+
+    Ngoai le:
+        LoiPhanTich: khi bang sach thieu cot, rong, hoac mot thuoc do khong co nhom du nguong.
+    """
+    from gia_dinh_duong.phan_tich import BoPhanTich
+
+    sach = pd.read_pickle(cau_hinh.thu_muc("processed") / TEN_BANG_SACH)
+    ket_qua = BoPhanTich.tu_cau_hinh(cau_hinh).tra_loi_cau_hoi(sach)
+    thu_muc_bang = cau_hinh.thu_muc("ket_qua") / "bang"
+    thu_muc_bang.mkdir(parents=True, exist_ok=True)
+    ket_qua.pop("bang_theo_nhom").to_csv(thu_muc_bang / TEN_BANG_THEO_NHOM, index=False)
+    tom_tat["ket_qua"] = {}
+    for ten in cau_hinh.muc("phan_tich")["thuoc_do"]:
+        tom_tat["ket_qua"][f"ty_so_{ten}"] = round(ket_qua[f"ty_so_{ten}"], 3)
+        tom_tat["ket_qua"][f"khoang_tin_cay_{ten}"] = (
+            f"{ket_qua[f'ty_so_{ten}_duoi']:.3f} - {ket_qua[f'ty_so_{ten}_tren']:.3f}"
+        )
+    tom_tat["bang"] = [f"{cau_hinh.muc('thu_muc')['ket_qua']}/bang/{TEN_BANG_THEO_NHOM}"]
+    logger.info("Phan tich xong: %d dong vao, %d khoa ket qua", len(sach), len(tom_tat["ket_qua"]))
+
+
 CAC_GIAI_DOAN: dict[str, Callable[[CauHinh, dict[str, Any]], None]] = {
     "nap": giai_doan_nap,
     "lam-sach": giai_doan_lam_sach,
+    "phan-tich": giai_doan_phan_tich,
 }
 
 
@@ -179,7 +220,7 @@ def main(argv: list[str] | None = None) -> int:
         "phien_ban_python": platform.python_version(),
         "thoi_gian_chay_giay": round(time.perf_counter() - bat_dau, 2),
     }
-    giua = {k: v for k, v in tom_tat.items() if k not in dinh_danh and k not in cuoi}
+    giua = {k: tom_tat[k] for k in THU_TU_GIUA if k in tom_tat}
     tom_tat = {**dinh_danh, **giua, **cuoi}
     duong_tom_tat.write_text(json.dumps(tom_tat, ensure_ascii=False, indent=2), encoding="utf-8")
     return 0
