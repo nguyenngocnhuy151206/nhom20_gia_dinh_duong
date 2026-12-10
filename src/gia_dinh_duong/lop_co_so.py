@@ -19,6 +19,7 @@ class LoiDoAn(Exception):
     Ngoai le:
         Khong co.
     """
+
     ...
 
 
@@ -26,7 +27,7 @@ class LoiCauHinh(LoiDoAn):
     """Tep cau hinh thieu, sai dinh dang hoac co gia tri khong hop le.
 
     Tham so:
-        Khong co
+        Khong co.
 
     Tra ve:
         Khong co.
@@ -34,6 +35,7 @@ class LoiCauHinh(LoiDoAn):
     Ngoai le:
         Khong co.
     """
+
     ...
 
 
@@ -41,7 +43,7 @@ class LoiNapDuLieu(LoiDoAn):
     """Khong doc duoc mot nguon du lieu (thieu tep, thieu cot, file JSON hong).
 
     Tham so:
-        Khong co
+        Khong co.
 
     Tra ve:
         Khong co.
@@ -49,6 +51,7 @@ class LoiNapDuLieu(LoiDoAn):
     Ngoai le:
         Khong co.
     """
+
     ...
 
 
@@ -56,7 +59,7 @@ class LoiHopNhat(LoiDoAn):
     """Phep noi hai nguon lam doi so dong hoac vi pham quan he khoa.
 
     Tham so:
-        Khong co
+        Khong co.
 
     Tra ve:
         Khong co.
@@ -64,6 +67,23 @@ class LoiHopNhat(LoiDoAn):
     Ngoai le:
         Khong co.
     """
+
+    ...
+
+
+class LoiLamSach(LoiDoAn):
+    """Du lieu dau vao thieu cot bat buoc hoac khong hop le de lam sach.
+
+    Tham so:
+        Khong co.
+
+    Tra ve:
+        Khong co.
+
+    Ngoai le:
+        Khong co.
+    """
+
     ...
 
 
@@ -71,7 +91,7 @@ class LoiPhanTich(LoiDoAn):
     """Du lieu khong du hoac khong hop le de phan tich.
 
     Tham so:
-        Khong co
+        Khong co.
 
     Tra ve:
         Khong co.
@@ -79,6 +99,23 @@ class LoiPhanTich(LoiDoAn):
     Ngoai le:
         Khong co.
     """
+
+    ...
+
+
+class LoiBieuDo(LoiDoAn):
+    """Khong ve hoac khong luu duoc bieu do (du lieu khong du, thieu cot, loi ghi tep).
+
+    Tham so:
+        Khong co.
+
+    Tra ve:
+        Khong co.
+
+    Ngoai le:
+        Khong co.
+    """
+
     ...
 
 
@@ -171,17 +208,3 @@ class NguonDuLieu(ABC):
             Khong co.
         """
         return f"{type(self).__name__}(ten={self._ten_nguon!r}, so_dong={self._so_dong})"
-
-
-class LoiLamSach(LoiDoAn):
-    """Du lieu dau vao thieu cot bat buoc hoac khong hop le de lam sach.
-
-    Tham so:
-        Khong co.
-
-    Tra ve:
-        Khong co.
-
-    Ngoai le:
-        Khong co.
-    """
