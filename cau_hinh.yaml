@@ -6,7 +6,7 @@ thanh_vien:
   - "24280077"
   - "24280031"
   - "24280082"
-cau_hoi: "O Phap nam 2025, trong cung mot nhom thuc pham, de mua cung mot luong nang luong (100 kcal), protein (10 g) hoac duong (10 g) thi san pham Nutri-Score E ton tien gap bao nhieu lan san pham Nutri-Score A?"
+cau_hoi: "O Phap nam 2025, trong cung mot nhom thuc pham, de mua cung mot luong nang luong (100 kcal), protein (10 g) hoac duong (10 g) thi san pham Nutri-Score E ton tien gap bao nhieu lan san pham Nutri-Score A, kem khoang tin cay 95%?"
 seed: 2020 
 
 thu_muc: # tinh tu thu muc chua cau_hinh.yaml
@@ -77,4 +77,13 @@ lam_sach:
 
 phan_tich: 
   so_sp_toi_thieu: 10
+  hang_so_sanh: ["a", "e"]
+  cot_nhom: ["nhom_hang"]
+  thuoc_do:
+    "100kcal": "gia_100kcal"
+    "10g_protein": "gia_10g_protein"
+    "10g_duong": "gia_10g_duong"
+  so_lan_bootstrap: 2000
+  do_tin_cay: 0.95
+
 bieu_do: {} # C dien neu can (kich thuoc hinh, dinh dang, ...)
