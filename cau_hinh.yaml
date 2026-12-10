@@ -86,4 +86,10 @@ phan_tich:
   so_lan_bootstrap: 2000
   do_tin_cay: 0.95
 
-bieu_do: {} # C dien neu can (kich thuoc hinh, dinh dang, ...)
+bieu_do:
+  dpi: 150
+  so_nhom_hien_thi: 15
+  cot_dinh_duong:
+    nang_luong_kcal_100g: "Năng lượng (kcal / 100 g)"
+    protein_100g: "Protein (g / 100 g)"
+    duong_100g: "Đường (g / 100 g)"
