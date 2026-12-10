@@ -89,7 +89,25 @@ phan_tich:
 bieu_do:
   dpi: 150
   so_nhom_hien_thi: 15
+  thuoc_do_dinh_duong: "100kcal"
+  nhan_thuoc_do:
+    "100kcal": "€ cho 100 kcal"
+    "10g_protein": "€ cho 10 g protein"
+    "10g_duong": "€ cho 10 g đường"
+  mau_hang:
+    "a": "#1a9850"
+    "b": "#91cf60"
+    "c": "#fee08b"
+    "d": "#fc8d59"
+    "e": "#d73027"
   cot_dinh_duong:
     nang_luong_kcal_100g: "Năng lượng (kcal / 100 g)"
     protein_100g: "Protein (g / 100 g)"
     duong_100g: "Đường (g / 100 g)"
+  ten_hinh:
+    pheu_du_lieu: "h1_pheu_du_lieu.png"
+    co_cau_nutriscore: "h2_co_cau_nutriscore_theo_nhom.png"
+    chi_phi_a_e: "h3_chi_phi_a_e_theo_nhom.png"
+    ty_so_theo_nhom: "h4_ty_so_theo_nhom.png"
+    ty_so_e_tren_a: "h5_ty_so_e_tren_a.png"
+    dinh_duong_a_e: "h6_dinh_duong_a_e.png"
