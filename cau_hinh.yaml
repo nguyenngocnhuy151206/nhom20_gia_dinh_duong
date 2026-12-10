@@ -6,7 +6,7 @@ thanh_vien:
   - "24280077"
   - "24280031"
   - "24280082"
-cau_hoi: "O Phap nam 2025, trong cung mot nhom thuc pham, de mua cung mot luong nang luong (100 kcal), protein (10 g) hoac duong (10 g) thi san pham Nutri-Score E ton tien gap bao nhieu lan san pham Nutri-Score A?"
+cau_hoi: "O Phap nam 2025, trong cung mot nhom thuc pham, de mua cung mot luong nang luong (100 kcal), protein (10 g) hoac duong (10 g) thi san pham Nutri-Score E ton tien gap bao nhieu lan san pham Nutri-Score A, kem khoang tin cay 95%?"
 seed: 2020 
 
 thu_muc: # tinh tu thu muc chua cau_hinh.yaml
@@ -41,6 +41,9 @@ nguon: # duong_dan tinh tu thu_muc.raw
       sugars_100g: duong_100g
       proteins_100g: protein_100g
       salt_100g: muoi_100g
+      pnns_groups_1: sp_pnns_1
+      pnns_groups_2: sp_pnns_2
+      food_groups_tags: sp_nhom_thuc_pham
 
 noi: 
   cot_khoa: ma_vach_chuan
@@ -56,14 +59,13 @@ lam_sach:
     g: "kg"
     ml: "lit"
   cot_chu: ["thuong_hieu", "chuoi"]
-  cot_dien_thieu:
-    ["chat_beo_100g", "chat_beo_bao_hoa_100g", "carbohydrate_100g", "muoi_100g"]
-  cap_danh_muc: 3
-  tien_to_danh_muc: "en:"
+  cot_hang: sp_nutriscore
+  cot_nhom_hang_nguon: sp_pnns_2
   nang_luong_toi_thieu: 4.0
   protein_toi_thieu: 0.5
   duong_toi_thieu: 0.5
-  nguong_ngoai_lai: 3.0
+  nguong_ngoai_lai: 3.0 # diem z cua log(gia_chuan) trong tung (nhom_hang, nhom_do)
+  nhom_toi_thieu_ngoai_lai: 10 # nhom it dong hon thi khong gan co 
   khoang_hop_le:
     nang_luong_kcal_100g: [0, 900]
     chat_beo_100g: [0, 100]
@@ -73,16 +75,15 @@ lam_sach:
     protein_100g: [0, 100]
     muoi_100g: [0, 100]
 
-phan_tich:
-  cot_hang: sp_nutriscore
-  hang_thap: E
-  hang_cao: A
-  cot_nhom_hang: nhom_hang
-  cot_nhom_do: nhom_do
-  so_lan: 1000
-  muc_tin_cay: 0.95
-  mau_toi_thieu: 10
-  so_dong_toi_thieu: 30
-  thuoc_do: [gia_100kcal, gia_10g_protein, gia_10g_duong]
-# D dien: so lan bootstrap, nguong mau toi thieu, so dong toi thieu cua nhom hang, ...
+phan_tich: 
+  so_sp_toi_thieu: 10
+  hang_so_sanh: ["a", "e"]
+  cot_nhom: ["nhom_hang"]
+  thuoc_do:
+    "100kcal": "gia_100kcal"
+    "10g_protein": "gia_10g_protein"
+    "10g_duong": "gia_10g_duong"
+  so_lan_bootstrap: 2000
+  do_tin_cay: 0.95
+
 bieu_do: {} # C dien neu can (kich thuoc hinh, dinh dang, ...)
