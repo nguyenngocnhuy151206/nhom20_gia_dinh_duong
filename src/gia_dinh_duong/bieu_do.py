@@ -8,6 +8,8 @@ import logging
 import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
+from matplotlib.axis import Axis
+from matplotlib.ticker import LogLocator, ScalarFormatter
 from matplotlib.patches import Patch
 
 from .phan_tich import BoPhanTich
@@ -43,7 +45,8 @@ class BieuDo:
             Khong co.
 
         Ngoai le:
-            Khong co.
+            LoiBieuDo: khi so cot nhom khac 1.
+
         """
         muc_ls = cau_hinh.muc("lam_sach")
         muc_pt = cau_hinh.muc("phan_tich")
@@ -64,12 +67,12 @@ class BieuDo:
         self._thuoc_do = dict(self._lay(muc_pt, "thuoc_do"))
         self._cot_nhom = list(self._lay(muc_pt, "cot_nhom"))
         if len(self._cot_nhom) != 1:
-            raise LoiBieuDo(f"BieuDo chi ve duoc khi mot cot nhom co dung 1 cot: {self._cot_nhom}")
+            raise LoiBieuDo(f"BieuDo chi ve duoc khi cot_nhom co dung 1 cot: {self._cot_nhom}")
         thieu_mau = [h for h in self._hang if h not in self._mau_hang]
         thieu_nhan = [t for t in self._thuoc_do if t not in self._nhan_thuoc_do]
         if thieu_mau or thieu_nhan or self._thuoc_do_dinh_duong not in self._thuoc_do:
             raise LoiBieuDo(
-                f"Cau hinh bieu do khong khop: thieu mau {thieu_mau}",
+                f"Cau hinh bieu do khong khop: thieu mau {thieu_mau}"
                 f"Thieu nhan {thieu_nhan}, thuoc_do_dinh_duong {self._thuoc_do_dinh_duong}"
             )
 
@@ -79,6 +82,12 @@ class BieuDo:
         if khoa not in muc:
             raise LoiBieuDo(f"Cau hinh thieu khoa: {khoa}")
         return muc[khoa]
+
+    @staticmethod
+    def _dinh_dang_truc_log(truc: Axis) -> None:
+        """Hien nhan truc log dang so thuong va khong lam nhan chong lap nhau"""
+        truc.set_major_locator(LogLocator(base=10, subs=(1, 2, 3, 4, 5, 6, 7, 8)))
+        truc.set_major_formatter(ScalarFormatter())
 
 
     @classmethod
@@ -211,7 +220,8 @@ class BieuDo:
             ax.set_xlim(0, 100)
             ax.invert_yaxis()
             ax.set_yticklabels([f"{n}{'*' if n in du_dieu_kien else ''}" for n in bang.index])
-            ax.set_xlabel(f"Tỷ trọng sản phẩm (%)\n* nhóm đủ điều kiện so sánh {self._hang_kem.upper()}/{self._hang_tot.upper()}")
+            ghi_chu = f"* nhóm đủ điều kiện so sánh {self._hang_kem.upper()}/{self._hang_tot.upper()}"
+            ax.set_xlabel(f"Tỷ trọng sản phẩm (%)\n{ghi_chu}")
             ax.set_ylabel("Nhóm hàng")
             ax.set_title("Cơ cấu Nutri-Score theo nhóm hàng")
             ax.legend(title="Nutri-Score", bbox_to_anchor=(1.02, 1), loc="upper left")
@@ -240,6 +250,7 @@ class BieuDo:
     def _h3_chi_phi_a_e_theo_nhom(self, bang_theo_nhom: pd.DataFrame) -> plt.Figure:
         """Truc quan bieu do the hien chi phi A va E theo tung nhom."""
         cot_nhom = self._cot_nhom[0]
+        hang_tot, hang_kem = self._hang_tot.upper(), self._hang_kem.upper()
         fig, axes = plt.subplots(1, len(self._thuoc_do), figsize=(18, 8))
         for ax, thuoc_do in zip(axes, self._thuoc_do):
             bang = bang_theo_nhom[bang_theo_nhom["thuoc_do"] == thuoc_do].copy()
@@ -250,16 +261,17 @@ class BieuDo:
             ax.scatter(bang["trung_vi_a"], y, color=self._mau_hang[self._hang_tot],
                         label=f"Hạng {self._hang_tot.upper()}", zorder=3)
             ax.scatter(bang["trung_vi_e"], y, color=self._mau_hang[self._hang_kem],
-                        label=f"Hạng {self._hang_kem}", zorder=3) 
+                        label=f"Hạng {self._hang_kem.upper()}", zorder=3) 
             ax.set_yticks(y, bang[cot_nhom])
             ax.set_title(self._nhan_thuoc_do[thuoc_do])
             ax.set_xscale("log")
-            ax.set_xlabel(f"Trung vi chi phi ({self._nhan_thuoc_do[thuoc_do]} (thang log))")
+            self._dinh_dang_truc_log(ax.xaxis)
+            ax.set_xlabel(f"Trung vị chi phí: {self._nhan_thuoc_do[thuoc_do]} (thang log)")
             ax.grid(axis="x", linestyle=":", alpha=0.4)
 
         axes[0].set_ylabel("Nhóm hàng")
         axes[0].legend()
-        fig.suptitle("So sánh trung vị chi phí giữa Nutri-Score A và E")
+        fig.suptitle(f"Trung vị chi phí của sản phẩm hạng {hang_tot} và {hang_kem} trong từng nhóm")
         fig.tight_layout()
         return fig
 
@@ -281,12 +293,15 @@ class BieuDo:
             ax.axvline(float(ket_qua[f"ty_so_{thuoc_do}"]), color="black", label="Trung vị các nhóm")
             ax.set_yticks(y, bang[cot_nhom])
             ax.set_xscale("log")
+            self._dinh_dang_truc_log(ax.xaxis)
             ax.set_xlabel(f"Tỷ số chi phí {hang_kem} / {hang_tot} (thang log)")
             ax.set_title(self._nhan_thuoc_do[thuoc_do])
             ax.grid(axis="x", linestyle=":", alpha=0.4)
         axes[0].set_ylabel("Nhóm hàng")
         axes[0].legend()
-        fig.suptitle(f"Trong từng nhóm, sản phẩm {hang_kem} tốn gấp bao nhiêu lần sản phẩm {hang_tot} ")
+        fig.suptitle(
+            f"Trong từng nhóm, sản phẩm {hang_kem} tốn bao nhiêu lần sản phẩm {hang_tot}"
+        )
         fig.tight_layout()
         return fig
 
@@ -312,6 +327,7 @@ class BieuDo:
             ax.annotate(f"{d:.2f}", (xi, t), textcoords="offset points", xytext=(10, 4))
         ax.set_xticks(x, [self._nhan_thuoc_do[t] for t in cac_thuoc_do])
         ax.set_yscale("log")
+        self._dinh_dang_truc_log(ax.yaxis)
         ax.set_xlabel("Thước đo chi phí")
         ax.set_ylabel(f"Số lần {hang_kem} tốn so với {hang_tot} (thang log)")
         ax.set_title(f"Tỷ số chi phí {hang_kem} / {hang_tot} với khoảng tin cậy")
