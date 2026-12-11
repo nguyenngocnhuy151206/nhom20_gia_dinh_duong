@@ -117,6 +117,12 @@ class BieuDo:
 
     def _ve_h1_pheu_du_lieu(self, df: pd.DataFrame, thu_muc_ra: Path) -> Path:
         """Bieu do pheu the hien luong du lieu qua cac giai doan."""
+        bang_sp = self._phan_tich.gop_san_pham(df)
+        ten_giai_doan = [
+            "Lượt ghi giá thô",
+            "Lượt ghi giá sau làm sạch",
+            ""
+        ]
 
     def _ve_h2_co_cau_nutri_score_theo_nhom(self, df: pd.DataFrame, thu_muc_ra: Path) -> Path:
         """Bieu do co cau cua Nutri-Score theo cac nhom san pham."""
@@ -144,8 +150,9 @@ class BieuDo:
             Danh sach duong dan cac tep .png da luu, theo thu tu hinh 1 den 6.
 
         Ngoai le:
-            LoiBieuDo: khi bang rong hoac thieu cot, hoac khong luu duoc hinh.
+            LoiBieuDo: khi bang rong hoac thieu cot, du lieu khong du, hoac khong luu duoc hinh.
         """
+        plt.switch_backend("Agg")
         if df.empty:
             raise LoiBieuDo("Bang du lieu rong.")
         cac_hinh = [
