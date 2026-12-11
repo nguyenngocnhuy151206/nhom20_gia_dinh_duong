@@ -5,12 +5,14 @@ from pathlib import Path
 from typing import Any
 
 import logging
-import matplotlib.pyplot as plt
 import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+from matplotlib.patches import Patch
 
 from .phan_tich import BoPhanTich
 from .cau_hinh import CauHinh
-from .lop_co_so import LoiBieuDo
+from .lop_co_so import LoiBieuDo, LoiPhanTich
 
 logger = logging.getLogger(__name__)
 
@@ -61,7 +63,15 @@ class BieuDo:
         self._hang_tot, self._hang_kem = self._lay(muc_pt, "hang_so_sanh")
         self._thuoc_do = dict(self._lay(muc_pt, "thuoc_do"))
         self._cot_nhom = list(self._lay(muc_pt, "cot_nhom"))
-
+        if len(self._cot_nhom) != 1:
+            raise LoiBieuDo(f"BieuDo chi ve duoc khi mot cot nhom co dung 1 cot: {self._cot_nhom}")
+        thieu_mau = [h for h in self._hang if h not in self._mau_hang]
+        thieu_nhan = [t for t in self._thuoc_do if t not in self._nhan_thuoc_do]
+        if thieu_mau or thieu_nhan or self._thuoc_do_dinh_duong not in self._thuoc_do:
+            raise LoiBieuDo(
+                f"Cau hinh bieu do khong khop: thieu mau {thieu_mau}",
+                f"Thieu nhan {thieu_nhan}, thuoc_do_dinh_duong {self._thuoc_do_dinh_duong}"
+            )
 
     @staticmethod
     def _lay(muc: dict[str, Any], khoa: str) -> Any:
@@ -115,29 +125,200 @@ class BieuDo:
         if cot_thieu:
             raise LoiBieuDo(f"Bang du lieu thieu cot: {', '.join(cot_thieu)}")
 
-    def _ve_h1_pheu_du_lieu(self, df: pd.DataFrame, thu_muc_ra: Path) -> Path:
-        """Bieu do pheu the hien luong du lieu qua cac giai doan."""
-        bang_sp = self._phan_tich.gop_san_pham(df)
-        ten_giai_doan = [
-            "Lượt ghi giá thô",
-            "Lượt ghi giá sau làm sạch",
-            ""
+    def _so_lieu_pheu(self, df: pd.DataFrame, bang_sp: pd.DataFrame, bang_theo_nhom: pd.DataFrame) -> pd.DataFrame:
+        """Tinh so luong o tung buoc cua pheu, thu tu tu tren xuong."""
+        hang_tot, hang_kem = self._hang_tot.upper(), self._hang_kem.upper()
+        la_hang = bang_sp[self._cot_hang].isin(self._hang)
+        la_ae = bang_sp[self._cot_hang].isin([self._hang_tot, self._hang_kem])
+        co_nhom = bang_sp[self._cot_nhom[0]].notna()
+        tong = (bang_theo_nhom["so_sp_a"] + bang_theo_nhom["so_sp_e"]).groupby(
+            bang_theo_nhom["thuoc_do"]
+        ).sum()
+        cac_buoc = [
+            ("Lượt ghi giá sau khi làm sạch", len(df), "luot" ),
+            ("Sản phẩm có mã vạch", len(bang_sp), "san_pham"),
+            (f"Sản phẩm có hạng {hang_tot}-{hang_kem}", int(la_hang.sum()), "san_pham"),
+            (f"Sản phẩm {hang_tot}/{hang_kem} có nhóm", int((la_ae & co_nhom).sum()), "san_pham"),
         ]
+        for ten in self._thuoc_do:
+            cac_buoc.append((f"Dùng cho thước do {ten}", int(tong.get(ten, 0)), "thuoc_do"))
 
-    def _ve_h2_co_cau_nutri_score_theo_nhom(self, df: pd.DataFrame, thu_muc_ra: Path) -> Path:
+        return pd.DataFrame(cac_buoc, columns=["nhan", "so_luong", "loai"])
+
+
+    def _ve_h1_pheu_du_lieu(self, df: pd.DataFrame, bang_sp: pd.DataFrame, bang_theo_nhom: pd.DataFrame,thu_muc_ra: Path) -> Path:
+        """Bieu do pheu the hien luong du lieu qua cac giai doan."""
+        pheu = self._so_lieu_pheu(df, bang_sp, bang_theo_nhom)
+        so_sp = len(bang_sp)
+        mau = {"luot": "#9e9e9e", "san_pham": "#4c78a8", "thuoc_do": "#f58518"}
+        nhan_loai = {"luot": "Lượt ghi giá", "san_pham": "Sản phẩm",
+                 "thuoc_do": "Sản phẩm dùng cho từng thước đo"}
+        fig, ax = plt.subplots(figsize=(10,5))
+        gia_tri_max = pheu["so_luong"].max()
+        lech = (gia_tri_max - pheu["so_luong"]) / 2
+        cot = ax.barh(pheu["nhan"], pheu["so_luong"], left=lech ,color=pheu["loai"].map(mau))
+        ax.invert_yaxis()
+        ax.bar_label(cot, labels=[self._nhan_so(v, loai, so_sp)
+                                  for v, loai in zip(pheu["so_luong"], pheu["loai"])], padding=4)
+        vi_tri = pheu.index[pheu["loai"].eq("thuoc_do")]
+
+        if len(vi_tri):
+            ax.axhline(vi_tri[0] - 0.5, linestyle=":", color="grey")
+        ax.set_xlim(0, gia_tri_max * 1.25)
+        ax.set_xlabel("Số lượng (lượt ghi giá hoặc sản phẩm)")
+        ax.set_title("Quy mô dữ liệu qua các giai đoạn xử lý")
+        ax.legend(handles=[Patch(color=mau[k], label=v) for k, v in nhan_loai.items()], loc="lower right")
+        fig.tight_layout()
+        return self._luu_hinh(fig, self._ten_hinh_ve("pheu_du_lieu"), thu_muc_ra)
+
+    @staticmethod
+    def _nhan_so(so: int, loai: str, so_sp: int) -> str:
+        """Dinh dang so luong theo tieng viet; them ty le tren tong"""
+        chu = f"{so:,}".replace(",", ".")
+        return chu if loai == "luot" else f"{chu} ({so/so_sp:.0%})"
+
+    def _so_lieu_h2_co_cau(self, bang_sp: pd.DataFrame) -> pd.DataFrame:
+        """Tong hop ty trong Nutri-Score theo nhom hang"""
+        cot_hang = self._cot_hang
+        cot_nhom = self._cot_nhom[0]
+        df = bang_sp.dropna(subset=[cot_hang, cot_nhom])
+
+        top_n = (
+            df.groupby(cot_nhom)
+            .size()
+            .nlargest(self._so_nhom_hien_thi)
+            .index
+        )
+
+        bang = pd.crosstab(df[cot_nhom], df[cot_hang],
+                           normalize="index") * 100
+
+        return bang.reindex(index=top_n, columns=self._hang, fill_value=0)
+
+    def _ve_h2_co_cau_nutri_score_theo_nhom(self, bang_sp: pd.DataFrame, bang_theo_nhom: pd.DataFrame, thu_muc_ra: Path) -> Path:
         """Bieu do co cau cua Nutri-Score theo cac nhom san pham."""
+        bang = self._so_lieu_h2_co_cau(bang_sp)
+        du_dieu_kien = set(bang_theo_nhom[self._cot_nhom[0]])
+        fig, ax = plt.subplots(figsize=(11,6))
+        bang.plot(
+            kind="barh", stacked=True, ax=ax,
+            color=[self._mau_hang[h] for h in self._hang], width=0.8
+        )
+        ax.set_xlim(0, 100)
+        ax.invert_yaxis()
+        ax.set_yticklabels([f"{n}{'*' if n in du_dieu_kien else ''}" for n in bang.index])
+        ax.set_xlabel(f"Tỷ trọng sản phẩm (%)\n* nhóm đủ điều kiện so sánh {self._hang_kem.upper()}/{self._hang_tot.upper()}")
+        ax.set_ylabel("Nhóm hàng")
+        ax.set_title("Cơ cấu Nutri-Score theo nhóm hàng")
+        ax.legend(title="Nutri-Score", bbox_to_anchor=(1.02, 1), loc="upper left")
+        fig.tight_layout()
+        return self._luu_hinh(fig, self._ten_hinh_ve("co_cau_nutriscore"), thu_muc_ra)
 
-    def _ve_h3_chi_phi_a_e_theo_nhom(self, df: pd.DataFrame, thu_muc_ra: Path) -> Path:
+    def _ve_h3_chi_phi_a_e_theo_nhom(self, bang_theo_nhom: pd.DataFrame, thu_muc_ra: Path) -> Path:
         """Bieu do the hien chi phi A va E theo tung nhom."""
+        cot_nhom = self._cot_nhom[0]
+        fig, axes = plt.subplots(1, len(self._thuoc_do), figsize=(18, 8))
+        for ax, thuoc_do in zip(axes, self._thuoc_do):
+            bang = bang_theo_nhom[bang_theo_nhom["thuoc_do"] == thuoc_do].copy()
+            bang = bang.sort_values("trung_vi_e")
+            y = np.arange(len(bang))
+            ax.hlines(y=y, xmin=bang["trung_vi_a"],
+                      xmax=bang["trung_vi_e"], color="grey", alpha=0.6)
+            ax.scatter(bang["trung_vi_a"], y, color=self._mau_hang[self._hang_tot],
+                       label=f"Hạng {self._hang_tot.upper()}", zorder=3)
+            ax.scatter(bang["trung_vi_e"], y, color=self._mau_hang[self._hang_kem],
+                       label=f"Hạng {self._hang_kem}", zorder=3) 
+            ax.set_yticks(y, bang[cot_nhom])
+            ax.set_title(self._nhan_thuoc_do[thuoc_do])
+            ax.set_xscale("log")
+            ax.set_xlabel(f"Trung vi chi phi ({self._nhan_thuoc_do[thuoc_do]} (thang log))")
+            ax.grid(axis="x", linestyle=":", alpha=0.4)
 
-    def _ve_h4_ty_so_theo_nhom(self, df: pd.DataFrame, thu_muc_ra: Path) -> Path:
+        axes[0].set_ylabel("Nhóm hàng")
+        axes[0].legend()
+        fig.suptitle("So sánh trung vị chi phí giữa Nutri-Score A và E")
+        fig.tight_layout()
+        return self._luu_hinh(fig, self._ten_hinh_ve("chi_phi_a_e"), thu_muc_ra)
+
+    def _ve_h4_ty_so_theo_nhom(self, bang_theo_nhom: pd.DataFrame, ket_qua: dict[str, object], thu_muc_ra: Path) -> Path:
         """Bieu do the hien ty so cua E tren A trong tung nhom."""
+        cot_nhom = self._cot_nhom[0]
+        hang_tot, hang_kem = self._hang_tot.upper(), self._hang_kem.upper()
+        fig, axes = plt.subplots(1,len(self._thuoc_do), figsize=(18, 7))
+        for ax, thuoc_do in zip(axes, self._thuoc_do):
+            bang = bang_theo_nhom[bang_theo_nhom["thuoc_do"] == thuoc_do].sort_values("ty_so")
+            y = np.arange(len(bang))
+            ax.scatter(bang["ty_so"], y, color="#4c78a8", zorder=3, label="Từng nhóm")
+            ax.axvline(1, linestyle="--", color="grey", label="Bằng nhau (tỷ số = 1)")
+            ax.axvline(float(ket_qua[f"ty_so_{thuoc_do}"]), color="black", label="Trung vị các nhóm")
+            ax.set_yticks(y, bang[cot_nhom])
+            ax.set_xscale("log")
+            ax.set_xlabel(f"Tỷ số chi phí {hang_kem} / {hang_tot} (thang log)")
+            ax.set_title(self._nhan_thuoc_do[thuoc_do])
+            ax.grid(axis="x", linestyle=":", alpha=0.4)
+        axes[0].set_ylabel("Nhóm hàng")
+        axes[0].legend()
+        fig.suptitle(f"Trong từng nhóm, sản phẩm {hang_kem} tốn gấp bao nhiêu lần sản phẩm {hang_tot} ")
+        fig.tight_layout()
+        return self._luu_hinh(fig, self._ten_hinh_ve("ty_so_theo_nhom"), thu_muc_ra)
 
-    def _ve_h5_ty_so_e_tren_a(self, df: pd.DataFrame, thu_muc_ra: Path) -> Path:
+    def _ve_h5_ty_so_e_tren_a(self, ket_qua: dict[str, object], thu_muc_ra: Path) -> Path:
         """Bieu do the hien ty so gia cua E tren A tren toan bo du lieu."""
+        hang_tot, hang_kem = self._hang_tot.upper(), self._hang_kem.upper()
+        cac_thuoc_do = list(self._thuoc_do)
+        diem = np.array([float(ket_qua[f"ty_so_{t}"]) for t in cac_thuoc_do])
+        duoi = np.array([float(ket_qua[f"ty_so_{t}_duoi"]) for t in cac_thuoc_do])
+        tren = np.array([float(ket_qua[f"ty_so_{t}_tren"]) for t in cac_thuoc_do])
+        sai_so = np.vstack([np.clip(diem - duoi, 0, None), np.clip(tren - diem, 0, None)])
+        x = np.arange(len(cac_thuoc_do))
 
-    def _ve_h6_dinh_duong_a_e(self, df: pd.DataFrame, thu_muc_ra: Path) -> Path:
+        fig, ax = plt.subplots(figsize=(8,6))
+        ax.errorbar(x, diem, yerr=sai_so, fmt="o", color="#4c78a8", capsize=6, markersize=8)
+        ax.axhline(1, linestyle="--", color="grey", label=f"Bằng nhau ({hang_kem} = {hang_tot})")
+        for xi, d, t in zip(x, diem, tren):
+            ax.annotate(f"{d:.2f}", (xi, t), textcoords="offset points", xytext=(10, 4))
+        ax.set_xticks(x, [self._nhan_thuoc_do[t] for t in cac_thuoc_do])
+        ax.set_yscale("log")
+        ax.set_xlabel("Thước đo chi phí")
+        ax.set_ylabel(f"Số lần {hang_kem} tốn so với {hang_tot} (thang log)")
+        ax.set_title(f"Tỷ số chi phí {hang_kem} / {hang_tot} với khoảng tin cậy")
+        ax.legend()
+        fig.tight_layout()
+        return self._luu_hinh(fig, self._ten_hinh_ve("ty_so_e_tren_a"), thu_muc_ra)
+
+    def _so_lieu_h6_dinh_duong(self, df: pd.DataFrame, bang_sp: pd.DataFrame, bang_theo_nhom: pd.DataFrame) -> pd.DataFrame:
+        """Tinh trung vi dinh duong theo nhom va hang cho san pham da dung o"""
+        cot_nhom = self._cot_nhom[0]
+        cot_gia = self._thuoc_do[self._thuoc_do_dinh_duong]
+        nhom_du = bang_theo_nhom.loc[bang_theo_nhom["thuoc_do"] == self._thuoc_do_dinh_duong, cot_nhom]
+        dung = bang_sp[bang_sp[self._cot_hang].isin([self._hang_tot, self._hang_kem])
+                       & bang_sp[cot_nhom].isin(nhom_du)
+                       & bang_sp[cot_gia].notna()]["ma_vach_chuan"]
+        san_pham = df.drop_duplicates("ma_vach_chuan")
+        san_pham = san_pham[san_pham["ma_vach_chuan"].isin(dung)]
+        return san_pham.groupby([cot_nhom, self._cot_hang])[list(self._cot_dinh_duong)].median()
+
+
+    def _ve_h6_dinh_duong_a_e(self, df: pd.DataFrame, bang_sp: pd.DataFrame, bang_theo_nhom: pd.DataFrame, thu_muc_ra: Path) -> Path:
         """Bieu do the hien thanh phan dinh duong theo A va E"""
+        trung_vi = self._so_lieu_h6_dinh_duong(df, bang_sp, bang_theo_nhom)
+        fig, axes = plt.subplots(1, len(self._cot_dinh_duong), figsize=(18, 6))
+        for ax, (cot, nhan) in zip(axes, self._cot_dinh_duong.items()):
+            bang = trung_vi[cot].unstack(self._cot_hang)
+            x = np.arange(len(bang))
+            rong = 0.38
+            ax.bar(x - rong / 2, bang[self._hang_tot], rong, color=self._mau_hang[self._hang_tot],
+                   label=f"Hạng {self._hang_tot.upper()}")
+            ax.bar(x + rong / 2, bang[self._hang_kem], rong, color=self._mau_hang[self._hang_kem],
+                   label=f"Hạng {self._hang_kem.upper()}")
+            ax.set_xticks(x, bang.index, rotation=45, ha="right")
+            ax.set_ylabel(nhan)
+            ax.set_xlabel("Nhóm hàng")
+        axes[0].legend()
+        fig.suptitle("Trung vị dinh dương của sản phẩm hạng A và E trong từng nhóm")
+        fig.tight_layout()
+        return self._luu_hinh(fig, self._ten_hinh_ve("dinh_duong_a_e"), thu_muc_ra)
+                        
 
     def ve(self, df: pd.DataFrame, thu_muc_ra: Path) -> list[Path]:
         """Ve cac bieu do ket qua tu bang sach va luu .png vao thu_muc_ra.
@@ -155,17 +336,21 @@ class BieuDo:
         plt.switch_backend("Agg")
         if df.empty:
             raise LoiBieuDo("Bang du lieu rong.")
-        cac_hinh = [
-            self._ve_h1_pheu_du_lieu,
-            self._ve_h2_co_cau_nutri_score_theo_nhom,
-            self._ve_h3_chi_phi_a_e_theo_nhom,
-            self._ve_h4_ty_so_theo_nhom,
-            self._ve_h5_ty_so_e_tren_a,
-            self._ve_h6_dinh_duong_a_e
-        ]
-
+        self._kiem_tra_cot(df, ["ma_vach_chuan", *self._cot_dinh_duong])
+        try:
+            ket_qua = self._phan_tich.tra_loi_cau_hoi(df)
+        except LoiPhanTich as loi:
+            raise LoiBieuDo(f"Khong du du lieu de ve: {loi}") from loi
+        bang_sp = self._phan_tich.gop_san_pham(df)
+        bang_theo_nhom = ket_qua["bang_theo_nhom"]
+        logger.info("Ve bieu do: %d dong vao, %d san pham", len(df), len(bang_sp))
         return [
-            ham_ve(df, thu_muc_ra) for ham_ve in cac_hinh
+            self._ve_h1_pheu_du_lieu(df, bang_sp, bang_theo_nhom, thu_muc_ra),
+            self._ve_h2_co_cau_nutri_score_theo_nhom(bang_sp, bang_theo_nhom, thu_muc_ra),
+            self._ve_h3_chi_phi_a_e_theo_nhom(bang_theo_nhom, thu_muc_ra),
+        self._ve_h4_ty_so_theo_nhom(bang_theo_nhom, ket_qua, thu_muc_ra),
+        self._ve_h5_ty_so_e_tren_a(ket_qua, thu_muc_ra),
+        self._ve_h6_dinh_duong_a_e(df, bang_sp, bang_theo_nhom, thu_muc_ra)
         ]
 
 
