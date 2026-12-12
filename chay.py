@@ -130,11 +130,32 @@ def giai_doan_phan_tich(cau_hinh: CauHinh, tom_tat: dict[str, Any]) -> None:
     tom_tat["bang"] = [f"{cau_hinh.muc('thu_muc')['ket_qua']}/bang/{TEN_BANG_THEO_NHOM}"]
     logger.info("Phan tich xong: %d dong vao, %d khoa ket qua", len(sach), len(tom_tat["ket_qua"]))
 
+def giai_doan_bieu_do(cau_hinh: CauHinh, tom_tat: dict[str, Any]) -> None:
+    """Ve cac bieu do tu bang sach, luu .png vao ket_qua/hinh va ghi danh sach hinh vao tom_tat.
+
+    Tham so:
+        cau_hinh: cau hinh da kiem tra.
+        tom_tat: tu dien tom tat, giai doan nay them cac khoa cua no vao.
+
+    Tra ve:
+        Khong co.
+
+    Ngoai le:
+        LoiBieuDo: khi khong ve hoac khong luu duoc bieu do.
+    """
+    from gia_dinh_duong.bieu_do import BieuDo
+
+    sach = pd.read_pickle(cau_hinh.thu_muc("processed") / TEN_BANG_SACH)
+    cac_hinh = BieuDo.tu_cau_hinh(cau_hinh).ve(sach, cau_hinh.thu_muc("ket_qua") / "hinh")
+    tom_tat["hinh"] = [f"{cau_hinh.muc('thu_muc')['ket_qua']}/hinh/{tep.name}" for tep in cac_hinh]
+    logger.info("Ve bieu do xong: %d dong vao, %d hinh", len(sach), len(cac_hinh))
+
 
 CAC_GIAI_DOAN: dict[str, Callable[[CauHinh, dict[str, Any]], None]] = {
     "nap": giai_doan_nap,
     "lam-sach": giai_doan_lam_sach,
     "phan-tich": giai_doan_phan_tich,
+    "bieu-do": giai_doan_bieu_do
 }
 
 
