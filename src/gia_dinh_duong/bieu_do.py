@@ -323,8 +323,8 @@ class BieuDo:
         fig, ax = plt.subplots(figsize=(8,6))
         ax.errorbar(x, diem, yerr=sai_so, fmt="o", color="#4c78a8", capsize=6, markersize=8)
         ax.axhline(1, linestyle="--", color="grey", label=f"Bằng nhau ({hang_kem} = {hang_tot})")
-        for xi, d, t in zip(x, diem, tren):
-            ax.annotate(f"{d:.2f}", (xi, t), textcoords="offset points", xytext=(10, 4))
+        for xi, d in zip(x, diem):
+            ax.annotate(f"{d:.2f}", (xi, d), textcoords="offset points", xytext=(8, 5))
         ax.set_xticks(x, [self._nhan_thuoc_do[t] for t in cac_thuoc_do])
         ax.set_yscale("log")
         self._dinh_dang_truc_log(ax.yaxis)
@@ -368,7 +368,7 @@ class BieuDo:
             ax.set_ylabel(nhan)
             ax.set_xlabel("Nhóm hàng")
         axes[0].legend()
-        fig.suptitle("Trung vị dinh dương của sản phẩm hạng A và E trong từng nhóm")
+        fig.suptitle("Trung vị dinh dưỡng của sản phẩm hạng A và E trong từng nhóm")
         fig.tight_layout()
         return fig
 
