@@ -11,7 +11,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from gia_dinh_duong.cau_hinh import CauHinh
-from gia_dinh_duong.lop_co_so import LoiBieuDo, LoiPhanTich
+from gia_dinh_duong.lop_co_so import LoiBieuDo
 from gia_dinh_duong.phan_tich import BoPhanTich
 from gia_dinh_duong.bieu_do import BieuDo, ve_bieu_do
 
@@ -83,7 +83,17 @@ def bieu_do(cau_hinh_gia: _CauHinhGia) -> BieuDo:
 
 # ______Tao bang mau__________
 def tao_bang_sach(so_moi_hang: int = 4) -> pd.DataFrame:
-    """Dung bang sach gia: 2 nhom x 3 hang, moi san pham 2 luot ghi gia (docstring day du o ban that)."""
+    """Dung bang sach gia: 2 nhom x 3 hang, moi san pham 2 luot ghi gia.
+    
+    Tham so:
+        so_moi_hang: so san pham tao trong bang du lieu mau.
+    
+    Tra ve:
+        pd.DataFrame: bang du lieu mau da lam sach.
+
+    Ngoai le:
+        Khong co.
+    """
     dong = []
     ma_vach = 0
     for nhom, he_so in [("Milk", 1.0), ("Biscuits", 2.0)]:
@@ -118,6 +128,7 @@ def test_ve_bieu_do_bang_thuong(cau_hinh_gia: _CauHinhGia, tmp_path: Path) -> No
 
     Tra ve:
         Khong co.
+    
     Ngoai le:
         Khong co.
     """
@@ -177,7 +188,7 @@ def test_ve_bieu_do_bang_rong(cau_hinh_gia: _CauHinhGia, tmp_path: Path) -> None
     with pytest.raises(LoiBieuDo):
         ve_bieu_do(tao_bang_sach().iloc[0:0], tmp_path)
 
-def test_ve_bieu_do_thieu_cot(cau_hinh_gia: _CauHinhGia, tmp_path) -> None:
+def test_ve_bieu_do_thieu_cot(cau_hinh_gia: _CauHinhGia, tmp_path: Path) -> None:
     """Kiem tra ve bieu do voi bang thieu cot.
     
     Tham so:
@@ -193,7 +204,7 @@ def test_ve_bieu_do_thieu_cot(cau_hinh_gia: _CauHinhGia, tmp_path) -> None:
     with pytest.raises(LoiBieuDo, match="protein_100g"):
         ve_bieu_do(tao_bang_sach().drop(columns="protein_100g"), tmp_path)
 
-def test_ve_bieu_do_chi_phi_toan_nan(cau_hinh_gia: _CauHinhGia, tmp_path) -> None:
+def test_ve_bieu_do_chi_phi_toan_nan(cau_hinh_gia: _CauHinhGia, tmp_path: Path) -> None:
     """Kiem tra bieu do chi phi nhung toan NaN.
     
     Tham so:
@@ -208,6 +219,22 @@ def test_ve_bieu_do_chi_phi_toan_nan(cau_hinh_gia: _CauHinhGia, tmp_path) -> Non
     """
     with pytest.raises(LoiBieuDo):
         ve_bieu_do(tao_bang_sach().assign(gia_100kcal=float("nan")), tmp_path / "hinh")
+
+def test_ve_bieu_do_du_lieu_qua_it(cau_hinh_gia: _CauHinhGia, tmp_path: Path) -> None:
+    """Moi hang chi co 1 san pham thi ve_bieu_do nem LoiBieuDo.
+    
+    Tham so:
+        cau_hinh_gia: doi tuong _CauHinhGia.
+        tmp_path: thu muc tam de luu hinh.
+
+    Tra ve:
+        Khong co.
+
+    Ngoai le:
+        Khong co.
+    """
+    with pytest.raises(LoiBieuDo):
+        ve_bieu_do(tao_bang_sach(so_moi_hang=1), tmp_path / "hinh")
     
 def test_so_lieu_pheu_dem_tay(bieu_do: BieuDo) -> None:
     """Cac buoc cua pheu khop voi so dem tay tren bang nho.
@@ -290,6 +317,7 @@ def test_h5_diem_ngoai_lai(bieu_do: BieuDo) -> None:
 
 def test_luu_hinh_thu_muc_la_tep(bieu_do: BieuDo, tmp_path: Path) -> None:
     """Kiem tra khi luu hinh trong tep thay vi thu muc.
+    
     Tham so:
         Khong co.
 
