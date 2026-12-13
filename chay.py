@@ -130,6 +130,7 @@ def giai_doan_phan_tich(cau_hinh: CauHinh, tom_tat: dict[str, Any]) -> None:
     tom_tat["bang"] = [f"{cau_hinh.muc('thu_muc')['ket_qua']}/bang/{TEN_BANG_THEO_NHOM}"]
     logger.info("Phan tich xong: %d dong vao, %d khoa ket qua", len(sach), len(tom_tat["ket_qua"]))
 
+
 def giai_doan_bieu_do(cau_hinh: CauHinh, tom_tat: dict[str, Any]) -> None:
     """Ve cac bieu do tu bang sach, luu .png vao ket_qua/hinh va ghi danh sach hinh vao tom_tat.
 
@@ -155,7 +156,7 @@ CAC_GIAI_DOAN: dict[str, Callable[[CauHinh, dict[str, Any]], None]] = {
     "nap": giai_doan_nap,
     "lam-sach": giai_doan_lam_sach,
     "phan-tich": giai_doan_phan_tich,
-    "bieu-do": giai_doan_bieu_do
+    "bieu-do": giai_doan_bieu_do,
 }
 
 
