@@ -77,6 +77,7 @@ lam_sach:
 
 phan_tich: 
   so_sp_toi_thieu: 10
+  so_nhom_hiem_thi: 12
   hang_so_sanh: ["a", "e"]
   cot_nhom: ["nhom_hang"]
   thuoc_do:
@@ -88,7 +89,6 @@ phan_tich:
 
 bieu_do:
   dpi: 150
-  so_nhom_hien_thi: 10
   thuoc_do_dinh_duong: "100kcal"
   nhan_thuoc_do:
     "100kcal": "€ cho 100 kcal"
