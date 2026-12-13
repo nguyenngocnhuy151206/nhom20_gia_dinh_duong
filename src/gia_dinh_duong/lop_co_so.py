@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+import logging
 from abc import ABC, abstractmethod
 
 import pandas as pd
+
+logger = logging.getLogger(__name__)
 
 
 class LoiDoAn(Exception):
@@ -122,6 +125,8 @@ class LoiBieuDo(LoiDoAn):
 class NguonDuLieu(ABC):
     """Nguon du lieu truu tuong: moi nguon cu the biet cach doc ra mot DataFrame.
 
+    Lop cha lo phan chung (ghi nhat ky, nho so dong); lop con chi viet _doc_tho.
+
     Tham so:
         ten_nguon: ten de doc cua nguon, dung khi ghi nhat ky.
 
@@ -162,9 +167,8 @@ class NguonDuLieu(ABC):
         """
         return self._ten_nguon
 
-    @abstractmethod
     def doc(self) -> pd.DataFrame:
-        """Doc toan bo nguon va tra ve mot DataFrame (khong ghi tep nao).
+        """Doc toan bo nguon, ghi nhat ky va nho so dong (khong ghi tep nao).
 
         Tham so:
             Khong co.
@@ -175,17 +179,31 @@ class NguonDuLieu(ABC):
         Ngoai le:
             LoiNapDuLieu: khi khong doc duoc nguon.
         """
-
-    def _ghi_nhan(self, bang: pd.DataFrame) -> pd.DataFrame:
-        """Nho so dong vua doc de __len__ tra loi; lop con goi truoc khi tra bang."""
+        bang = self._doc_tho()
         self._so_dong = len(bang)
+        logger.info("Doc %s: %d dong, %d cot", self._ten_nguon, len(bang), bang.shape[1])
         return bang
+
+    @abstractmethod
+    def _doc_tho(self) -> pd.DataFrame:
+        """Phan rieng cua tung nguon: doc du lieu goc va tra ve mot DataFrame.
+
+        Tham so:
+            Khong co.
+
+        Tra ve:
+            Bang du lieu cua nguon, moi dong la mot ban ghi.
+
+        Ngoai le:
+            LoiNapDuLieu: khi khong doc duoc nguon.
+        """
+        ...
 
     def __len__(self) -> int:
         """So dong cua lan doc gan nhat.
 
         Tham so:
-            Khong co
+            Khong co.
 
         Tra ve:
             So dong da doc (0 neu chua doc).
