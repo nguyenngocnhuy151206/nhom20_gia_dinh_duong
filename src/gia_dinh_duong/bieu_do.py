@@ -165,7 +165,8 @@ class BieuDo:
             (f"Sản phẩm {hang_tot}/{hang_kem} có nhóm", int((la_ae & co_nhom).sum()), "san_pham"),
         ]
         for ten in self._thuoc_do:
-            cac_buoc.append((f"Dùng cho thước đo {ten}", int(tong.get(ten, 0)), "thuoc_do"))
+            nhan = self._nhan_thuoc_do[ten]
+            cac_buoc.append((f"Dùng cho thước đo {nhan}", int(tong.get(ten, 0)), "thuoc_do"))
 
         return pd.DataFrame(cac_buoc, columns=["nhan", "so_luong", "loai"])
 
@@ -247,7 +248,11 @@ class BieuDo:
         ax.set_yticks(
             range(len(bang.index)), [f"{n}{'*' if n in du_dieu_kien else ''}" for n in bang.index]
         )
-        ghi_chu = f"* nhóm đủ điều kiện so sánh {self._hang_kem.upper()}/{self._hang_tot.upper()}"
+        ghi_chu = (
+            f"* Nhóm đủ điều kiện so sánh "
+            f"{self._hang_kem.upper()}/{self._hang_tot.upper()} "
+            f"ở ít nhất một thước đo"
+        )
         ax.set_xlabel(f"Tỷ trọng sản phẩm (%)\n{ghi_chu}")
         ax.set_ylabel("Nhóm hàng")
         ax.set_title("Cơ cấu Nutri-Score theo nhóm hàng")
@@ -264,6 +269,7 @@ class BieuDo:
             .sort_values("trung_vi_e")[cot_nhom]
             .tolist()
         )
+        thu_tu_nhom += sorted(set(bang_theo_nhom[cot_nhom]) - set(thu_tu_nhom))
         fig, axes = plt.subplots(1, len(self._thuoc_do), figsize=(18, 8))
         for ax, thuoc_do in zip(axes, self._thuoc_do):
             bang = bang_theo_nhom[bang_theo_nhom["thuoc_do"] == thuoc_do].copy()
@@ -324,7 +330,7 @@ class BieuDo:
             self._dinh_dang_truc_log(ax.xaxis)
             plt.setp(ax.get_xticklabels(), rotation=45, ha="right")
             ax.set_xlabel(
-                f"Tỷ số {hang_kem} / {hang_tot}: {self._nhan_thuoc_do[thuoc_do]} (thang log)"
+                f"Tỷ số {hang_kem}/{hang_tot}: {self._nhan_thuoc_do[thuoc_do]} (thang log)"
             )
             ax.grid(axis="x", linestyle=":", alpha=0.4)
         axes[0].set_ylabel("Nhóm hàng")
@@ -404,6 +410,7 @@ class BieuDo:
             ax.set_xticks(x, bang.index, rotation=45, ha="right")
             ax.set_ylabel(nhan)
             ax.set_xlabel("Nhóm hàng")
+            ax.grid(axis="y", linestyle=":", alpha=0.4)
         axes[0].legend()
         nhan = self._nhan_thuoc_do[self._thuoc_do_dinh_duong]
         fig.suptitle(
@@ -457,15 +464,11 @@ class BieuDo:
         Ngoai le:
             LoiBieuDo: khi bang rong hoac thieu cot, du lieu khong du, hoac khong luu duoc hinh.
         """
-        plt.switch_backend("Agg")
         cac_hinh = self.tao_hinh(df)
-        try:
-            return [
-                self._luu_hinh(fig, self._ten_hinh[ten], thu_muc_ra)
-                for ten, fig in cac_hinh.items()
-            ]
-        finally:
-            plt.close("all")
+        return [
+            self._luu_hinh(fig, self._ten_hinh[ten], thu_muc_ra)
+            for ten, fig in cac_hinh.items()
+        ]
 
 
 def ve_bieu_do(df: pd.DataFrame, thu_muc_ra: str | Path) -> list[Path]:
