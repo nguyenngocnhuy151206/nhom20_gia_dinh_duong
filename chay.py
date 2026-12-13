@@ -144,6 +144,9 @@ def giai_doan_bieu_do(cau_hinh: CauHinh, tom_tat: dict[str, Any]) -> None:
     Ngoai le:
         LoiBieuDo: khi khong ve hoac khong luu duoc bieu do.
     """
+    import matplotlib
+    matplotlib.use("Agg")
+
     from gia_dinh_duong.bieu_do import BieuDo
 
     sach = pd.read_pickle(cau_hinh.thu_muc("processed") / TEN_BANG_SACH)
