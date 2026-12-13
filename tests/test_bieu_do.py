@@ -72,7 +72,7 @@ def cau_hinh_gia(monkeypatch: pytest.MonkeyPatch) -> _CauHinhGia:
 
 @pytest.fixture(autouse=True)
 def dung_backend_agg() -> None:
-    """Dung backend Agg de gọi truc tiep ham ve khong mo cua so."""
+    """Dung backend Agg de goi truc tiep ham ve khong mo cua so."""
     plt.switch_backend("Agg")
 
 
@@ -122,6 +122,21 @@ def tao_bang_sach(so_moi_hang: int = 4) -> pd.DataFrame:
 # _______Test cac ham__________
 
 
+def test_tao_hinh_bang_rong(bieu_do: BieuDo) -> None:
+    """Kiem tra tao_hinh nem LoiBieuDo khi bang rong.
+
+    Tham so:
+        bieu_do: doi tuong BieuDo dung cau hinh gia.
+
+    Tra ve:
+        Khong co.
+
+    Ngoai le:
+        Khong co.
+    """
+    with pytest.raises(LoiBieuDo, match="rong"):
+        bieu_do.tao_hinh(tao_bang_sach().iloc[0:0])
+
 def test_ve_bieu_do_bang_thuong(cau_hinh_gia: _CauHinhGia, tmp_path: Path) -> None:
     """Ve tren bang sach gia cho 6 bieu do .png deu ton tai.
 
@@ -155,7 +170,11 @@ def test_ve_bieu_do_tao_thu_muc_moi(cau_hinh_gia: _CauHinhGia, tmp_path: Path) -
     """
     thu_muc = tmp_path / "hinh_moi"
     assert not thu_muc.exists()
-    ve_bieu_do(tao_bang_sach(), thu_muc)
+    cac_tep = ve_bieu_do(tao_bang_sach(), thu_muc)
+    ten_hinh = cau_hinh_gia.muc("bieu_do")["ten_hinh"]
+    assert len(cac_tep) == 6
+    assert [tep.name for tep in cac_tep] == list(ten_hinh.values())
+    assert all(tep.exists() and tep.parent == thu_muc for tep in cac_tep)
     assert thu_muc.is_dir()
     assert [p.name for p in tmp_path.iterdir()] == ["hinh_moi"]
 
@@ -229,7 +248,7 @@ def test_ve_bieu_do_du_lieu_qua_it(cau_hinh_gia: _CauHinhGia, tmp_path: Path) ->
 
 
 def test_so_lieu_pheu_dem_tay(bieu_do: BieuDo) -> None:
-    """Kiem thu truc tiep ham noi bo _so_lieu_pheu bnag bang du lieu nho.
+    """Kiem thu truc tiep ham noi bo _so_lieu_pheu tren bang du lieu nho.
 
     Tham so:
         bieu_do: doi tuong BieuDo dung cau hinh gia.
@@ -253,11 +272,12 @@ def test_so_lieu_pheu_dem_tay(bieu_do: BieuDo) -> None:
     assert pheu["so_luong"].tolist() == [6, 5, 4, 2, 2, 0, 0]
 
 
-def test_so_lieu_h2_tong_moi_hang_100(bieu_do: BieuDo) -> None:
+def test_so_lieu_h2_tong_moi_hang_100(bieu_do: BieuDo, cau_hinh_gia: _CauHinhGia) -> None:
     """Kiem thu truc tiep ham noi bo _so_lieu_h2_co_cau.
 
     Tham so:
         bieu_do: doi tuong BieuDo dung cau hinh gia.
+        cau_hinh_gia: doi tuong _CauHinhGia.
 
     Tra ve:
         Khong co.
@@ -275,7 +295,7 @@ def test_so_lieu_h2_tong_moi_hang_100(bieu_do: BieuDo) -> None:
     bang_theo_nhom = pd.DataFrame({"nhom_hang": ["Milk"]})
     bang = bieu_do._so_lieu_h2_co_cau(bang_sp, bang_theo_nhom)
     assert list(bang.index) == ["Milk", "Biscuits"]
-    assert list(bang.columns) == bieu_do._hang
+    assert list(bang.columns) == cau_hinh_gia.muc("lam_sach")["hang_nutriscore"]
     assert bang.sum(axis=1).tolist() == pytest.approx([100.0, 100.0])
     assert bang.loc["Milk", "a"] == pytest.approx(50.0)
     assert bang.loc["Milk", "c"] == pytest.approx(25.0)
@@ -284,11 +304,38 @@ def test_so_lieu_h2_tong_moi_hang_100(bieu_do: BieuDo) -> None:
     assert bang.loc["Biscuits", "e"] == pytest.approx(100.0)
 
 
+def test_h5_diem_ngoai_khoang_tin_cay(bieu_do: BieuDo) -> None:
+    """Kiem thu truc tiep _h5_ty_so_e_tren_a: diem nam ngoai khoang tin cay.
+
+    Ca bien nay khong tao duoc tu du lieu that qua ham cong khai nen goi ham noi bo.
+
+    Tham so:
+        bieu_do: doi tuong BieuDo dung cau hinh gia.
+
+    Tra ve:
+        Khong co.
+
+    Ngoai le:
+        Khong co.
+    """
+    ket_qua = {}
+    ket_qua = {}
+    for ten in bieu_do._thuoc_do:
+        ket_qua.update({
+            f"ty_so_{ten}": 1.0,
+            f"ty_so_{ten}_duoi": 0.4,
+            f"ty_so_{ten}_tren": 0.8
+        })
+    fig = bieu_do._h5_ty_so_e_tren_a(ket_qua)
+    assert fig.axes[0].get_yscale() == "log"
+    plt.close(fig)
+
+
 def test_luu_hinh_thu_muc_la_tep(bieu_do: BieuDo, tmp_path: Path) -> None:
     """Kiem thu truc tiep ham noi bo _luu_hinh.
 
     Tham so:
-        cau_hinh_gia: doi tuong _CauHinhGia.
+        bieu_do: doi tuong BieuDo dung cau hinh gia.
         tmp_path: thu muc tam de luu hinh.
 
     Tra ve:
@@ -322,4 +369,5 @@ def test_tao_hinh_tra_du_sau_hinh(bieu_do: BieuDo) -> None:
     cac_hinh = bieu_do.tao_hinh(tao_bang_sach())
     assert list(cac_hinh) == list(BieuDo._KHOA_HINH)
     assert all(isinstance(fig, plt.Figure) for fig in cac_hinh.values())
-    plt.close("all")
+    for fig in cac_hinh.values():
+        plt.close(fig)
