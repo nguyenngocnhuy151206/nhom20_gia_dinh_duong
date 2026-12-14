@@ -137,6 +137,7 @@ def test_tao_hinh_bang_rong(bieu_do: BieuDo) -> None:
     with pytest.raises(LoiBieuDo, match="rong"):
         bieu_do.tao_hinh(tao_bang_sach().iloc[0:0])
 
+
 def test_ve_bieu_do_bang_thuong(cau_hinh_gia: _CauHinhGia, tmp_path: Path) -> None:
     """Ve tren bang sach gia cho 6 bieu do .png deu ton tai.
 
@@ -319,13 +320,8 @@ def test_h5_diem_ngoai_khoang_tin_cay(bieu_do: BieuDo) -> None:
         Khong co.
     """
     ket_qua = {}
-    ket_qua = {}
     for ten in bieu_do._thuoc_do:
-        ket_qua.update({
-            f"ty_so_{ten}": 1.0,
-            f"ty_so_{ten}_duoi": 0.4,
-            f"ty_so_{ten}_tren": 0.8
-        })
+        ket_qua.update({f"ty_so_{ten}": 1.0, f"ty_so_{ten}_duoi": 0.4, f"ty_so_{ten}_tren": 0.8})
     fig = bieu_do._h5_ty_so_e_tren_a(ket_qua)
     assert fig.axes[0].get_yscale() == "log"
     plt.close(fig)
