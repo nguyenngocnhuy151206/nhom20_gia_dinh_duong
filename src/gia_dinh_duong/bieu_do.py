@@ -465,10 +465,14 @@ class BieuDo:
             LoiBieuDo: khi bang rong hoac thieu cot, du lieu khong du, hoac khong luu duoc hinh.
         """
         cac_hinh = self.tao_hinh(df)
-        return [
-            self._luu_hinh(fig, self._ten_hinh[ten], thu_muc_ra)
-            for ten, fig in cac_hinh.items()
-        ]
+        try:
+            return [
+                self._luu_hinh(fig, self._ten_hinh[ten], thu_muc_ra)
+                for ten, fig in cac_hinh.items()
+            ]
+        finally:
+            for fig in cac_hinh.values():
+                plt.close(fig)
 
 
 def ve_bieu_do(df: pd.DataFrame, thu_muc_ra: str | Path) -> list[Path]:
