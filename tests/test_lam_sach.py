@@ -238,6 +238,28 @@ def test_lam_sach_dong_khong_hop_le() -> None:
     assert list(ket_qua.index) == [101]
 
 
+def test_lam_sach_ngay_sai_dinh_dang_bi_loai() -> None:
+    """Kiem tra ngay khong dung dang %Y-%m-%d bi loai o buoc 3 va duoc dem vao kieu_sai.
+
+    Ngay "02/03/2025" doc duoc theo hai nghia (2/3 hoac 3/2); khai format thi dong nay
+    thanh NaT va bi loai thay vi bi doan sai.
+
+    Tham so:
+        Khong co.
+
+    Tra ve:
+        Khong co.
+
+    Ngoai le:
+        Khong co.
+    """
+    bang = _bang_mau()
+    bang.loc[103, "ngay"] = "02/03/2025"
+    ket_qua = lam_sach(bang)
+    assert list(ket_qua.index) == [101]
+    assert thong_ke_lam_sach(bang, ket_qua)["kieu_sai"] == 1
+
+
 @pytest.mark.parametrize("cot", ["gia", "ma_vach_chuan", "don_vi_gia"])
 def test_lam_sach_thieu_cot(cot: str) -> None:
     """Kiem tra lam_sach nem LoiLamSach khi bang dau vao thieu cot bat buoc.
@@ -733,6 +755,24 @@ def test_thong_ke_lam_sach_thieu_cot(cot: str) -> None:
     bang_thieu = _bang_mau().drop(columns=[cot])
     with pytest.raises(LoiLamSach):
         thong_ke_lam_sach(bang_thieu, bang_thieu)
+
+
+def test_thong_ke_lam_sach_sau_khong_thuoc_truoc() -> None:
+    """Kiem tra thong_ke_lam_sach nem LoiLamSach khi bang sau co dong khong thuoc bang truoc.
+
+    Tham so:
+        Khong co.
+
+    Tra ve:
+        Khong co.
+
+    Ngoai le:
+        Khong co.
+    """
+    truoc = _bang_mau()
+    sau_la = lam_sach(truoc).set_axis([9001, 9002])
+    with pytest.raises(LoiLamSach, match="khong thuoc"):
+        thong_ke_lam_sach(truoc, sau_la)
 
 
 def test_thong_ke_lam_sach_trung_theo_bo_khoa() -> None:
