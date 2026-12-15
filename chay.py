@@ -36,6 +36,28 @@ THU_TU_GIUA = (
 )
 
 
+def doc_bang(duong_dan: Path, giai_doan_truoc: str) -> pd.DataFrame:
+    """Doc bang trung gian cua giai doan truoc; chua co tep thi bao loi ro rang.
+
+    Tham so:
+        duong_dan: duong dan tep .pkl can doc.
+        giai_doan_truoc: ten giai doan tao ra tep nay.
+
+    Tra ve:
+        Bang du lieu doc tu tep.
+
+    Ngoai le:
+        LoiNapDuLieu: khi tep chua ton tai.
+    """
+    from gia_dinh_duong.lop_co_so import LoiNapDuLieu
+
+    if not duong_dan.is_file():
+        raise LoiNapDuLieu(
+            f"Chua co {duong_dan.name}: chay `python chay.py --giai-doan {giai_doan_truoc}` truoc"
+        )
+    return pd.read_pickle(duong_dan)
+
+
 def giai_doan_nap(cau_hinh: CauHinh, tom_tat: dict[str, Any]) -> None:
     """Nap hai nguon, noi theo ma vach, luu bang noi vao thu muc interim.
 
@@ -82,10 +104,11 @@ def giai_doan_lam_sach(cau_hinh: CauHinh, tom_tat: dict[str, Any]) -> None:
 
     Ngoai le:
         LoiLamSach: khi bang dua vao thieu cot bat buoc.
+        LoiNapDuLieu: khi chua co tep dau vao cua giai doan truoc.
     """
     from gia_dinh_duong.lam_sach import BoLamSach
 
-    truoc = pd.read_pickle(cau_hinh.thu_muc("interim") / TEN_BANG_NOI)
+    truoc = doc_bang(cau_hinh.thu_muc("interim") / TEN_BANG_NOI, "nap")
     bo_lam_sach = BoLamSach.tu_cau_hinh(cau_hinh)
     sau = bo_lam_sach.lam_sach(truoc)
     thu_muc_processed = cau_hinh.thu_muc("processed")
@@ -113,10 +136,11 @@ def giai_doan_phan_tich(cau_hinh: CauHinh, tom_tat: dict[str, Any]) -> None:
 
     Ngoai le:
         LoiPhanTich: khi bang sach thieu cot, rong, hoac mot thuoc do khong co nhom du nguong.
+        LoiNapDuLieu: khi chua co tep dau vao cua giai doan truoc.
     """
     from gia_dinh_duong.phan_tich import BoPhanTich
 
-    sach = pd.read_pickle(cau_hinh.thu_muc("processed") / TEN_BANG_SACH)
+    sach = doc_bang(cau_hinh.thu_muc("processed") / TEN_BANG_SACH, "lam-sach")
     ket_qua = BoPhanTich.tu_cau_hinh(cau_hinh).tra_loi_cau_hoi(sach)
     thu_muc_bang = cau_hinh.thu_muc("ket_qua") / "bang"
     thu_muc_bang.mkdir(parents=True, exist_ok=True)
@@ -143,6 +167,7 @@ def giai_doan_bieu_do(cau_hinh: CauHinh, tom_tat: dict[str, Any]) -> None:
 
     Ngoai le:
         LoiBieuDo: khi khong ve hoac khong luu duoc bieu do.
+        LoiNapDuLieu: khi chua co tep dau vao cua giai doan truoc.
     """
     import matplotlib
 
@@ -150,7 +175,7 @@ def giai_doan_bieu_do(cau_hinh: CauHinh, tom_tat: dict[str, Any]) -> None:
 
     from gia_dinh_duong.bieu_do import BieuDo
 
-    sach = pd.read_pickle(cau_hinh.thu_muc("processed") / TEN_BANG_SACH)
+    sach = doc_bang(cau_hinh.thu_muc("processed") / TEN_BANG_SACH, "lam-sach")
     cac_hinh = BieuDo.tu_cau_hinh(cau_hinh).ve(sach, cau_hinh.thu_muc("ket_qua") / "hinh")
     tom_tat["hinh"] = [f"{cau_hinh.muc('thu_muc')['ket_qua']}/hinh/{tep.name}" for tep in cac_hinh]
     logger.info("Ve bieu do xong: %d dong vao, %d hinh", len(sach), len(cac_hinh))
