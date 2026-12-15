@@ -10,14 +10,16 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from gia_dinh_duong.cau_hinh import CauHinh
 from gia_dinh_duong.lop_co_so import (
+    LoiBieuDo,
     LoiCauHinh,
     LoiDoAn,
     LoiHopNhat,
+    LoiLamSach,
     LoiNapDuLieu,
     LoiPhanTich,
     NguonDuLieu,
 )
-from gia_dinh_duong.nap import BoNoiBang, NguonGia, NguonSanPham, nap_du_lieu
+from gia_dinh_duong.nap import BoNap, BoNoiBang, NguonGia, NguonSanPham, nap_du_lieu
 
 MAU = Path(__file__).resolve().parent / "du_lieu_mau"
 
@@ -132,6 +134,40 @@ def test_tu_tep_yaml_khong_phai_tu_dien(tmp_path: Path) -> None:
         CauHinh.tu_tep(_viet_yaml(tmp_path, "- a\n- b\n"))
 
 
+def test_tu_tep_loai_nguon_sai(tmp_path: Path) -> None:
+    """Kiem tra loai cua nguon khong khop voi lop doc thi nem LoiCauHinh.
+
+    Tham so:
+        tmp_path: thu muc tam do pytest cap.
+
+    Tra ve:
+        Khong co.
+
+    Ngoai le:
+        Khong co.
+    """
+    noi_dung = YAML_HOP_LE.replace("loai: json", "loai: csv")
+    with pytest.raises(LoiCauHinh, match="nguon.gia.loai"):
+        CauHinh.tu_tep(_viet_yaml(tmp_path, noi_dung))
+
+
+def test_tu_tep_thu_muc_rong(tmp_path: Path) -> None:
+    """Kiem tra gia tri thu muc de trong (None) thi nem LoiCauHinh.
+
+    Tham so:
+        tmp_path: thu muc tam do pytest cap.
+
+    Tra ve:
+        Khong co.
+
+    Ngoai le:
+        Khong co.
+    """
+    noi_dung = YAML_HOP_LE.replace("ket_qua: kq", "ket_qua: null")
+    with pytest.raises(LoiCauHinh, match="thu_muc.ket_qua"):
+        CauHinh.tu_tep(_viet_yaml(tmp_path, noi_dung))
+
+
 def test_muc_va_thu_muc_khong_ton_tai(tmp_path: Path) -> None:
     """Kiem tra hoi muc hoac thu muc khong co trong cau hinh thi nem LoiCauHinh.
 
@@ -179,19 +215,9 @@ class NguonLap(NguonDuLieu):
         super().__init__("nguon lap")
         self._bang = bang
 
-    def doc(self) -> pd.DataFrame:
-        """Tra ve bang da cho va ghi nhan so dong.
-
-        Tham so:
-            Khong co.
-
-        Tra ve:
-            Bang du lieu cua nguon lap.
-
-        Ngoai le:
-            Khong co.
-        """
-        return self._ghi_nhan(self._bang)
+    def _doc_tho(self) -> pd.DataFrame:
+        """Tra ve ban sao cua bang da cho."""
+        return self._bang.copy()
 
 
 def test_loi_do_an_moi_loi_con_ke_thua() -> None:
@@ -206,7 +232,7 @@ def test_loi_do_an_moi_loi_con_ke_thua() -> None:
     Ngoai le:
         Khong co.
     """
-    for lop in (LoiCauHinh, LoiNapDuLieu, LoiHopNhat, LoiPhanTich):
+    for lop in (LoiCauHinh, LoiNapDuLieu, LoiLamSach, LoiHopNhat, LoiPhanTich, LoiBieuDo):
         assert issubclass(lop, LoiDoAn)
 
 
@@ -335,7 +361,7 @@ def test_nguon_gia_thieu_thu_muc(tmp_path: Path) -> None:
         NguonGia(tmp_path / "khong_co").doc()
 
 
-def test_nguon_gia_thu_muc_khong_co_tep_json(tmp_path) -> None:
+def test_nguon_gia_thu_muc_khong_co_tep_json(tmp_path: Path) -> None:
     """Kiem tra NguonGia nem LoiNapDuLieu khi thu muc khong co tep trang_*.json.
 
     Tham so:
@@ -351,7 +377,7 @@ def test_nguon_gia_thu_muc_khong_co_tep_json(tmp_path) -> None:
         NguonGia(tmp_path).doc()
 
 
-def test_nguon_gia_json_hong(tmp_path) -> None:
+def test_nguon_gia_json_hong(tmp_path: Path) -> None:
     """Kiem tra NguonGia nem LoiNapDuLieu khi tep JSON khong hop le.
 
     Tham so:
@@ -364,6 +390,23 @@ def test_nguon_gia_json_hong(tmp_path) -> None:
         Khong co.
     """
     (tmp_path / "trang_0001.json").write_text("{khong phai json", encoding="utf-8")
+    with pytest.raises(LoiNapDuLieu, match="khong hop le"):
+        NguonGia(tmp_path).doc()
+
+
+def test_nguon_gia_json_sai_bang_ma(tmp_path: Path) -> None:
+    """Kiem tra NguonGia nem LoiNapDuLieu khi tep JSON khong phai UTF-8.
+
+    Tham so:
+        tmp_path: thu muc tam do pytest cung cap.
+
+    Tra ve:
+        Khong co.
+
+    Ngoai le:
+        Khong co.
+    """
+    (tmp_path / "trang_0001.json").write_bytes(b"\xff\xfe\x00{")
     with pytest.raises(LoiNapDuLieu, match="khong hop le"):
         NguonGia(tmp_path).doc()
 
@@ -384,7 +427,7 @@ def test_nguon_san_pham_giu_so_0_o_dau_ma_vach() -> None:
     assert "0000000000017" in set(bang["ma_vach_chuan"].dropna())
 
 
-def test_nguon_san_pham_thieu_tep(tmp_path) -> None:
+def test_nguon_san_pham_thieu_tep(tmp_path: Path) -> None:
     """Kiem tra NguonSanPham nem LoiNapDuLieu khi khong co tep CSV.
 
     Tham so:
@@ -400,7 +443,7 @@ def test_nguon_san_pham_thieu_tep(tmp_path) -> None:
         NguonSanPham(tmp_path / "khong_co.csv").doc()
 
 
-def test_nguon_san_pham_thieu_cot_khoa(tmp_path) -> None:
+def test_nguon_san_pham_thieu_cot_khoa(tmp_path: Path) -> None:
     """Kiem tra NguonSanPham nem LoiNapDuLieu khi tep CSV thieu cot khoa.
 
     Tham so:
@@ -416,6 +459,26 @@ def test_nguon_san_pham_thieu_cot_khoa(tmp_path) -> None:
     tep.write_text("a,b\n1,2\n", encoding="utf-8")
     with pytest.raises(LoiNapDuLieu, match="cot khoa"):
         NguonSanPham(tep).doc()
+
+
+def test_nguon_san_pham_doc_duoc_tep_co_bom(tmp_path: Path) -> None:
+    """Kiem tra tep CSV co BOM (Excel hay chen vao) van doc dung ten cot dau tien.
+
+    Tham so:
+        tmp_path: thu muc tam do pytest cung cap.
+
+    Tra ve:
+        Khong co.
+
+    Ngoai le:
+        Khong co.
+    """
+    tep = tmp_path / "off_bom.csv"
+    tep.write_text("ma_vach_chuan,product_name\n0123,sua chua\n", encoding="utf-8-sig")
+    bang = NguonSanPham(tep, doi_ten={"product_name": "sp_ten"}).doc()
+    assert bang.columns[0] == "ma_vach_chuan"
+    assert bang["ma_vach_chuan"].iloc[0] == "0123"
+    assert "sp_ten" in bang.columns
 
 
 def test_chuan_ma_vach_bo_so_0_va_khoang_trang() -> None:
@@ -550,6 +613,47 @@ def test_noi_bang_gia_rong() -> None:
     ket_qua = bo_noi.noi(gia, san_pham)
     assert len(ket_qua) == 0
     assert bo_noi.ti_le_khop == 0.0
+
+
+def test_bo_nap_nhan_nguon_bat_ky() -> None:
+    """Kiem tra BoNap nhan bat ky lop con nao cua NguonDuLieu (o day la NguonLap).
+
+    Tham so:
+        Khong co.
+
+    Tra ve:
+        Khong co.
+
+    Ngoai le:
+        Khong co.
+    """
+    gia = pd.DataFrame({"ma_vach": ["0123", "456", "789"], "gia": [1.0, 2.0, 3.0]})
+    san_pham = pd.DataFrame({"ma_vach_chuan": ["123", "456"], "ten_sp": ["x", "y"]})
+    nguon_gia, nguon_sp = NguonLap(gia), NguonLap(san_pham)
+    bo_noi = BoNoiBang()
+    bang = BoNap(nguon_gia, nguon_sp, bo_noi).nap()
+    assert len(bang) == len(nguon_gia) == 3
+    assert len(nguon_sp) == 2
+    assert bang["ten_sp"].iloc[:2].tolist() == ["x", "y"]
+    assert bo_noi.ti_le_khop == pytest.approx(2 / 3)
+
+
+def test_bo_nap_nguon_gia_thieu_cot_ma_vach() -> None:
+    """Kiem tra BoNap nem LoiHopNhat khi bang cua nguon gia thieu cot ma vach.
+
+    Tham so:
+        Khong co.
+
+    Tra ve:
+        Khong co.
+
+    Ngoai le:
+        Khong co.
+    """
+    nguon_gia = NguonLap(pd.DataFrame({"gia": [1.0]}))
+    nguon_sp = NguonLap(pd.DataFrame({"ma_vach_chuan": ["1"]}))
+    with pytest.raises(LoiHopNhat):
+        BoNap(nguon_gia, nguon_sp, BoNoiBang()).nap()
 
 
 def test_nap_du_lieu_mau_giu_so_dong_bang_gia() -> None:
