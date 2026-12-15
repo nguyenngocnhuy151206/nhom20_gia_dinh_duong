@@ -295,7 +295,8 @@ def test_so_lieu_h2_tong_moi_hang_100(bieu_do: BieuDo, cau_hinh_gia: _CauHinhGia
     )
     bang_theo_nhom = pd.DataFrame({"nhom_hang": ["Milk"]})
     bang = bieu_do._so_lieu_h2_co_cau(bang_sp, bang_theo_nhom)
-    assert list(bang.index) == ["Milk", "Biscuits"]
+    # sap theo ty trong hang E giam dan: Biscuits 100% E, Milk 25% E
+    assert list(bang.index) == ["Biscuits", "Milk"]
     assert list(bang.columns) == cau_hinh_gia.muc("lam_sach")["hang_nutriscore"]
     assert bang.sum(axis=1).tolist() == pytest.approx([100.0, 100.0])
     assert bang.loc["Milk", "a"] == pytest.approx(50.0)
