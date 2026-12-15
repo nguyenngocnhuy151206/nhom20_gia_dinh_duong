@@ -168,6 +168,23 @@ def test_tu_tep_thu_muc_rong(tmp_path: Path) -> None:
         CauHinh.tu_tep(_viet_yaml(tmp_path, noi_dung))
 
 
+def test_tu_tep_duong_dan_nguon_rong(tmp_path: Path) -> None:
+    """Kiem tra duong_dan cua nguon de trong (None) thi nem LoiCauHinh.
+
+    Tham so:
+        tmp_path: thu muc tam do pytest cap.
+
+    Tra ve:
+        Khong co.
+
+    Ngoai le:
+        Khong co.
+    """
+    noi_dung = YAML_HOP_LE.replace("duong_dan: sp.csv", "duong_dan: null")
+    with pytest.raises(LoiCauHinh, match="nguon.san_pham.duong_dan"):
+        CauHinh.tu_tep(_viet_yaml(tmp_path, noi_dung))
+
+
 def test_muc_va_thu_muc_khong_ton_tai(tmp_path: Path) -> None:
     """Kiem tra hoi muc hoac thu muc khong co trong cau hinh thi nem LoiCauHinh.
 
@@ -232,7 +249,14 @@ def test_loi_do_an_moi_loi_con_ke_thua() -> None:
     Ngoai le:
         Khong co.
     """
-    for lop in (LoiCauHinh, LoiNapDuLieu, LoiLamSach, LoiHopNhat, LoiPhanTich, LoiBieuDo):
+    for lop in (
+        LoiCauHinh,
+        LoiNapDuLieu,
+        LoiLamSach,
+        LoiHopNhat,
+        LoiPhanTich,
+        LoiBieuDo,
+    ):
         assert issubclass(lop, LoiDoAn)
 
 

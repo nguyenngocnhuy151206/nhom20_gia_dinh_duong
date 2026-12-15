@@ -409,23 +409,6 @@ class BoNap:
         return bang
 
 
-def nap_theo_cau_hinh(duong_dan: str | Path, cau_hinh: CauHinh) -> pd.DataFrame:
-    """Nap hai nguon trong thu muc du lieu tho theo cau hinh cho truoc (khong ghi tep).
-
-    Tham so:
-        duong_dan: thu muc chua du lieu tho (ten tep con lay tu cau hinh).
-        cau_hinh: cau hinh da kiem tra.
-
-    Tra ve:
-        Bang gia da noi voi san pham theo ma vach.
-
-    Ngoai le:
-        LoiNapDuLieu: khi khong doc duoc mot trong hai nguon.
-        LoiHopNhat: khi phep noi khong hop le.
-    """
-    return BoNap.tu_cau_hinh(cau_hinh, duong_dan).nap()
-
-
 def nap_du_lieu(duong_dan: str | Path) -> pd.DataFrame:
     """Nap hai nguon trong thu muc du lieu tho theo cau hinh mac dinh (khong ghi tep).
 
@@ -440,4 +423,4 @@ def nap_du_lieu(duong_dan: str | Path) -> pd.DataFrame:
         LoiHopNhat: khi phep noi khong hop le.
         LoiCauHinh: khi khong tim thay hoac khong hop le cau_hinh.yaml.
     """
-    return nap_theo_cau_hinh(duong_dan, CauHinh.mac_dinh())
+    return BoNap.tu_cau_hinh(CauHinh.mac_dinh(), duong_dan).nap()

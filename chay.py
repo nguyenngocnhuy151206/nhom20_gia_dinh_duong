@@ -51,9 +51,9 @@ def giai_doan_nap(cau_hinh: CauHinh, tom_tat: dict[str, Any]) -> None:
         LoiHopNhat: khi phep noi lam doi so dong.
     """
     from gia_dinh_duong.cau_hinh import TEN_NGUON
-    from gia_dinh_duong.nap import nap_theo_cau_hinh
+    from gia_dinh_duong.nap import BoNap
 
-    bang = nap_theo_cau_hinh(cau_hinh.thu_muc("raw"), cau_hinh)
+    bang = BoNap.tu_cau_hinh(cau_hinh, cau_hinh.thu_muc("raw")).nap()
     thu_muc_interim = cau_hinh.thu_muc("interim")
     thu_muc_interim.mkdir(parents=True, exist_ok=True)
     bang.to_pickle(thu_muc_interim / TEN_BANG_NOI)
