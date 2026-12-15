@@ -204,6 +204,7 @@ class BieuDo:
         if len(vi_tri):
             ax.axhline(vi_tri[0] - 0.5, linestyle=":", color="grey")
         ax.set_xlim(0, gia_tri_max * 1.25)
+        ax.grid(axis="x", linestyle=":", alpha=0.4) 
         ax.set_xlabel("Số lượng (lượt ghi giá hoặc sản phẩm)")
         ax.set_title("Quy mô dữ liệu qua các giai đoạn xử lý")
         ax.legend(
@@ -367,7 +368,7 @@ class BieuDo:
     def _so_lieu_h6_dinh_duong(
         self, df: pd.DataFrame, bang_sp: pd.DataFrame, bang_theo_nhom: pd.DataFrame
     ) -> pd.DataFrame:
-        """Tinh trung vi dinh duong theo nhom va hang cho san pham da dung o"""
+        """Tinh trung vi dinh duong theo nhom va hang cho san pham da dung o thuoc_do_dinh_duong."""
         cot_nhom = self._cot_nhom[0]
         cot_gia = self._thuoc_do[self._thuoc_do_dinh_duong]
         nhom_du = bang_theo_nhom.loc[
