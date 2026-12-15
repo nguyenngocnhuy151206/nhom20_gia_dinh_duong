@@ -37,6 +37,7 @@ def _bang_mau() -> pd.DataFrame:
     Ngoai le:
         Khong co.
     """
+    # fmt: off
     return pd.DataFrame(
         {
             "ma_vach_chuan": [str(100 + i) for i in range(17)],
@@ -54,6 +55,7 @@ def _bang_mau() -> pd.DataFrame:
         },
         index=range(201, 218),
     )
+    # fmt: on
 
 
 def _muc_phan_tich(**doi: Any) -> dict[str, Any]:

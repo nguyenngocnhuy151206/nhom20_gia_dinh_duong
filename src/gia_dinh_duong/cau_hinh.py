@@ -27,7 +27,7 @@ def _khoa_thieu(muc: Any, khoa: tuple[str, ...]) -> list[str]:
 
 
 class CauHinh:
-    """Cau hinh kiem tra cua do an, doc tu mot tep YAML.
+    """Cau hinh da kiem tra cua do an, doc tu mot tep YAML.
 
     Tham so:
         du_lieu: tu dien noi dung cau hinh (ket qua doc tep YAML).
@@ -129,6 +129,8 @@ class CauHinh:
                 raise LoiCauHinh(
                     f"Muc 'nguon.{ten}.loai' phai la '{LOAI_HOP_LE[ten]}', nhan '{loai}'"
                 )
+            if not isinstance(self._du_lieu["nguon"][ten]["duong_dan"], str):
+                raise LoiCauHinh(f"'nguon.{ten}.duong_dan' phai la chuoi duong dan")
 
     def muc(self, ten: str) -> dict[str, Any]:
         """Tra ve mot muc tu do cua cau hinh (vi du 'lam_sach', 'phan_tich').

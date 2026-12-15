@@ -204,7 +204,7 @@ class BieuDo:
         if len(vi_tri):
             ax.axhline(vi_tri[0] - 0.5, linestyle=":", color="grey")
         ax.set_xlim(0, gia_tri_max * 1.25)
-        ax.grid(axis="x", linestyle=":", alpha=0.4) 
+        ax.grid(axis="x", linestyle=":", alpha=0.4)
         ax.set_xlabel("Số lượng (lượt ghi giá hoặc sản phẩm)")
         ax.set_title("Quy mô dữ liệu qua các giai đoạn xử lý")
         ax.legend(
