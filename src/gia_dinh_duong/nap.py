@@ -45,6 +45,23 @@ class NguonGia(NguonDuLieu):
         super().__init__(ten_nguon)
         self._thu_muc = Path(thu_muc)
 
+    @classmethod
+    def tu_cau_hinh(cls, cau_hinh: CauHinh, thu_muc_raw: str | Path) -> NguonGia:
+        """Dung nguon gia tu cau hinh: thu muc lay tu muc nguon.gia.
+
+        Tham so:
+            cau_hinh: cau hinh da kiem tra cua do an.
+            thu_muc_raw: thu muc chua du lieu tho.
+
+        Tra ve:
+            Doi tuong NguonGia tro toi thu muc gia trong thu_muc_raw.
+
+        Ngoai le:
+            Khong co.
+        """
+        muc = cau_hinh.nguon("gia")
+        return cls(Path(thu_muc_raw) / muc["duong_dan"], str(muc["ten"]))
+
     @staticmethod
     def lam_phang(ban_ghi: dict[str, Any]) -> dict[str, Any]:
         """Bien mot ban ghi gia long nhau thanh mot dong phang (khong lay truong owner).
@@ -87,7 +104,7 @@ class NguonGia(NguonDuLieu):
             "quoc_gia": vi_tri.get("osm_address_country_code"),
         }
 
-    def doc(self) -> pd.DataFrame:
+    def _doc_tho(self) -> pd.DataFrame:
         """Doc moi tep trang_*.json (theo thu tu ten) va tra ve bang gia.
 
         Tham so:
@@ -104,17 +121,17 @@ class NguonGia(NguonDuLieu):
         cac_tep = sorted(self._thu_muc.rglob("trang_*.json"))
         if not cac_tep:
             raise LoiNapDuLieu(f"Thu muc gia khong co tep trang_*.json: {self._thu_muc}")
-        dong = []  # list[dict[str, Any]]
+        dong: list[dict[str, Any]] = []
         for tep in cac_tep:
             try:
                 danh_sach = json.loads(tep.read_text(encoding="utf-8"))["items"]
-            except (json.JSONDecodeError, KeyError, TypeError) as loi:
+            except (json.JSONDecodeError, UnicodeDecodeError, KeyError, TypeError) as loi:
                 raise LoiNapDuLieu(f"Tep JSON khong hop le: {tep}") from loi
             for ban_ghi in danh_sach:
                 dong.append(self.lam_phang(ban_ghi))
         bang = pd.DataFrame(dong, columns=list(self.lam_phang({})))
-        logger.info("Doc %s: %d tep, %d dong", self.ten_nguon, len(cac_tep), len(bang))
-        return self._ghi_nhan(bang)
+        logger.info("Doc %s: %d tep", self.ten_nguon, len(cac_tep))
+        return bang
 
 
 class NguonSanPham(NguonDuLieu):
@@ -182,7 +199,7 @@ class NguonSanPham(NguonDuLieu):
             muc.get("ten_cot"),
         )
 
-    def doc(self) -> pd.DataFrame:
+    def _doc_tho(self) -> pd.DataFrame:
         """Doc tep CSV va tra ve bang san pham.
 
         Tham so:
@@ -197,21 +214,22 @@ class NguonSanPham(NguonDuLieu):
         if not self._tep.is_file():
             raise LoiNapDuLieu(f"Khong tim thay tep san pham: {self._tep}")
         try:
-            bang = pd.read_csv(self._tep, dtype={self._cot_khoa: str}, low_memory=False)
+            bang = pd.read_csv(
+                self._tep, dtype={self._cot_khoa: str}, encoding="utf-8-sig", low_memory=False
+            )
         except (pd.errors.ParserError, pd.errors.EmptyDataError, UnicodeDecodeError) as loi:
             raise LoiNapDuLieu(f"Khong doc duoc tep san pham: {self._tep}") from loi
         if self._cot_khoa not in bang.columns:
             raise LoiNapDuLieu(f"Tep san pham thieu cot khoa '{self._cot_khoa}': {self._tep}")
         bang = bang.rename(columns=self._doi_ten)
-        logger.info("Doc %s: %d dong, %d cot", self.ten_nguon, len(bang), bang.shape[1])
-        return self._ghi_nhan(bang)
+        return bang
 
 
 class BoNoiBang:
     """Noi bang gia voi bang san pham theo ma vach, giu nguyen so dong cua bang gia.
 
     Tham so:
-        cot_ma_vach: ten cot ma vach tho ben bang gia
+        cot_ma_vach: ten cot ma vach tho ben bang gia.
         cot_khoa: ten cot khoa chuan, co san ben bang san pham va duoc tao ben bang gia.
 
     Tra ve:
@@ -225,7 +243,7 @@ class BoNoiBang:
         """Khoi tao bo noi voi ten cot ma vach tho va cot khoa chuan.
 
         Tham so:
-            cot_ma_vach: ten cot ma vach tho ben bang gia
+            cot_ma_vach: ten cot ma vach tho ben bang gia.
             cot_khoa: ten cot khoa chuan.
 
         Tra ve:
@@ -274,14 +292,13 @@ class BoNoiBang:
 
         Tham so:
             gia: bang gia (moi dong mot luot ghi gia).
-            san_pham: bang san pham
+            san_pham: bang san pham.
 
         Tra ve:
             Bang gia kem cac cot san pham; so dong va chi muc bang bang gia.
 
         Ngoai le:
             LoiHopNhat: khi thieu cot ma vach, quan he khong phai many_to_one, hoac so dong doi.
-
         """
         if self._cot_ma_vach not in gia.columns:
             raise LoiHopNhat(f"Bang gia thieu cot ma vach '{self._cot_ma_vach}'")
@@ -310,31 +327,86 @@ class BoNoiBang:
         return ket_qua
 
 
-def nap_theo_cau_hinh(duong_dan: str | Path, cau_hinh: CauHinh) -> pd.DataFrame:
-    """Nap hai nguon trong thu muc du lieu tho theo cau hinh cho truoc (khong ghi tep).
+class BoNap:
+    """Doc nguon gia va nguon san pham roi noi thanh mot bang theo ma vach.
 
     Tham so:
-        duong_dan: thu muc chua du lieu tho (ten tep con lay tu cau hinh).
-        cau_hinh: cau hinh da kiem tra.
+        nguon_gia: nguon tra ve bang gia (bat ky lop con nao cua NguonDuLieu).
+        nguon_san_pham: nguon tra ve bang san pham (bat ky lop con nao cua NguonDuLieu).
+        bo_noi: bo noi hai bang theo ma vach.
 
     Tra ve:
-        Bang gia da noi voi san pham theo ma vach.
+        Khong co.
 
     Ngoai le:
-        LoiNapDuLieu: khi khong doc duoc mot trong hai nguon.
-        LoiHopNhat: khi phep noi khong hop le.
+        Khong co.
     """
-    goc = Path(duong_dan)
-    muc_gia = cau_hinh.nguon("gia")
-    nguon_gia = NguonGia(goc / muc_gia["duong_dan"], str(muc_gia["ten"]))
-    nguon_san_pham = NguonSanPham.tu_cau_hinh(cau_hinh, goc)
-    gia = nguon_gia.doc()
-    san_pham = nguon_san_pham.doc()
-    logger.info("Nguon da doc: %r; %r", nguon_gia, nguon_san_pham)
-    bo_noi = BoNoiBang(cot_khoa=cau_hinh.cot_khoa)
-    bang = bo_noi.noi(gia, san_pham)
-    logger.info("Nap du lieu xong: %d dong", len(bang))
-    return bang
+
+    def __init__(
+        self, nguon_gia: NguonDuLieu, nguon_san_pham: NguonDuLieu, bo_noi: BoNoiBang
+    ) -> None:
+        """Khoi tao bo nap voi hai nguon va bo noi.
+
+        Tham so:
+            nguon_gia: nguon tra ve bang gia.
+            nguon_san_pham: nguon tra ve bang san pham.
+            bo_noi: bo noi hai bang theo ma vach.
+
+        Tra ve:
+            Khong co.
+
+        Ngoai le:
+            Khong co.
+        """
+        self._nguon_gia = nguon_gia
+        self._nguon_san_pham = nguon_san_pham
+        self._bo_noi = bo_noi
+
+    @classmethod
+    def tu_cau_hinh(cls, cau_hinh: CauHinh, thu_muc_raw: str | Path) -> BoNap:
+        """Dung bo nap tu cau hinh: nguon gia JSON, nguon san pham CSV, cot khoa chuan.
+
+        Tham so:
+            cau_hinh: cau hinh da kiem tra cua do an.
+            thu_muc_raw: thu muc chua du lieu tho.
+
+        Tra ve:
+            Doi tuong BoNap san sang goi nap().
+
+        Ngoai le:
+            Khong co.
+        """
+        return cls(
+            NguonGia.tu_cau_hinh(cau_hinh, thu_muc_raw),
+            NguonSanPham.tu_cau_hinh(cau_hinh, thu_muc_raw),
+            BoNoiBang(cot_khoa=cau_hinh.cot_khoa),
+        )
+
+    def nap(self) -> pd.DataFrame:
+        """Doc hai nguon roi noi bang gia voi bang san pham (khong ghi tep).
+
+        Tham so:
+            Khong co.
+
+        Tra ve:
+            Bang gia da noi voi san pham; so dong bang so dong cua nguon gia.
+
+        Ngoai le:
+            LoiNapDuLieu: khi khong doc duoc mot trong hai nguon.
+            LoiHopNhat: khi phep noi khong hop le.
+        """
+        gia = self._nguon_gia.doc()
+        san_pham = self._nguon_san_pham.doc()
+        logger.info("Nguon da doc: %r; %r", self._nguon_gia, self._nguon_san_pham)
+        bang = self._bo_noi.noi(gia, san_pham)
+        logger.info(
+            "Nap du lieu xong: %d dong gia + %d dong san pham -> %d dong, ti le khop %.3f",
+            len(self._nguon_gia),
+            len(self._nguon_san_pham),
+            len(bang),
+            self._bo_noi.ti_le_khop,
+        )
+        return bang
 
 
 def nap_du_lieu(duong_dan: str | Path) -> pd.DataFrame:
@@ -351,4 +423,4 @@ def nap_du_lieu(duong_dan: str | Path) -> pd.DataFrame:
         LoiHopNhat: khi phep noi khong hop le.
         LoiCauHinh: khi khong tim thay hoac khong hop le cau_hinh.yaml.
     """
-    return nap_theo_cau_hinh(duong_dan, CauHinh.mac_dinh())
+    return BoNap.tu_cau_hinh(CauHinh.mac_dinh(), duong_dan).nap()

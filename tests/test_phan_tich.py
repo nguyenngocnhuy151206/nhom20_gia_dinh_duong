@@ -37,6 +37,7 @@ def _bang_mau() -> pd.DataFrame:
     Ngoai le:
         Khong co.
     """
+    # fmt: off
     return pd.DataFrame(
         {
             "ma_vach_chuan": [str(100 + i) for i in range(17)],
@@ -54,6 +55,7 @@ def _bang_mau() -> pd.DataFrame:
         },
         index=range(201, 218),
     )
+    # fmt: on
 
 
 def _muc_phan_tich(**doi: Any) -> dict[str, Any]:
@@ -178,6 +180,25 @@ def test_uoc_luong_tham_so_khong_hop_le() -> None:
         BoUocLuong(so_lan=10, hat_giong=1, do_tin_cay=1.0)
 
 
+@pytest.mark.parametrize("khoa", ["so_lan_bootstrap", "do_tin_cay"])
+def test_tu_cau_hinh_thieu_khoa_uoc_luong(khoa: str) -> None:
+    """Kiem tra BoPhanTich.tu_cau_hinh nem LoiPhanTich khi muc phan_tich thieu khoa bootstrap.
+
+    Tham so:
+        khoa: ten khoa bi bo khoi muc phan_tich.
+
+    Tra ve:
+        Khong co.
+
+    Ngoai le:
+        Khong co.
+    """
+    muc = _muc_phan_tich()
+    del muc[khoa]
+    with pytest.raises(LoiPhanTich, match=khoa):
+        BoPhanTich.tu_cau_hinh(_CauHinhGia(muc))
+
+
 # ---------- tong_hop ----------
 
 
@@ -271,6 +292,58 @@ def test_tong_hop_khong_co_cot_so() -> None:
     ket_qua = tong_hop(_bang_mau()[["nhom_hang", "sp_nutriscore"]], ["nhom_hang"])
     assert list(ket_qua.columns) == ["nhom_hang", "so_dong"]
     assert ket_qua["so_dong"].sum() == 17
+
+
+# ---------- gop_san_pham ----------
+
+
+def test_gop_san_pham_trung_vi_cac_luot_ghi() -> None:
+    """Kiem tra gop_san_pham lay trung vi cac luot ghi, hang dau tien khac thieu va dem so luot.
+
+    Tham so:
+        Khong co.
+
+    Tra ve:
+        Khong co.
+
+    Ngoai le:
+        Khong co.
+    """
+    df = pd.DataFrame(
+        {
+            "ma_vach_chuan": ["1", "1", "1", "2"],
+            "id_gia": [1, 2, 3, 4],
+            "sp_nutriscore": [np.nan, "a", "a", "e"],
+            "nhom_hang": ["Sweets"] * 4,
+            "gia_100kcal": [1.0, 3.0, np.nan, 0.5],
+            "gia_10g_protein": [2.0, 2.0, 5.0, 1.0],
+            "gia_10g_duong": [np.nan, np.nan, np.nan, 0.2],
+        }
+    )
+    bang_sp = _bo_phan_tich().gop_san_pham(df)
+    assert list(bang_sp["ma_vach_chuan"]) == ["1", "2"]
+    sp_1 = bang_sp.iloc[0]
+    assert sp_1["so_luot_gia"] == 3
+    assert sp_1["sp_nutriscore"] == "a"  # bo qua NaN o luot dau
+    assert sp_1["gia_100kcal"] == pytest.approx(2.0)  # trung vi cua 1.0 va 3.0, bo NaN
+    assert sp_1["gia_10g_protein"] == pytest.approx(2.0)  # trung vi cua 2.0, 2.0, 5.0
+    assert pd.isna(sp_1["gia_10g_duong"])  # moi luot deu NaN
+
+
+def test_gop_san_pham_thieu_cot() -> None:
+    """Kiem tra ca bien: bang thieu cot thuoc do thi gop_san_pham nem LoiPhanTich.
+
+    Tham so:
+        Khong co.
+
+    Tra ve:
+        Khong co.
+
+    Ngoai le:
+        Khong co.
+    """
+    with pytest.raises(LoiPhanTich, match="gia_10g_duong"):
+        _bo_phan_tich().gop_san_pham(_bang_mau().drop(columns="gia_10g_duong"))
 
 
 # ---------- tra_loi_cau_hoi ----------
@@ -454,3 +527,20 @@ def test_tra_loi_cau_hoi_mac_dinh_khong_du_nguong() -> None:
     """
     with pytest.raises(LoiPhanTich):
         tra_loi_cau_hoi(_bang_mau())
+
+
+@pytest.mark.parametrize("hang", [["a", "z"], ["a"], ["a", "b", "e"]])
+def test_tra_loi_cau_hoi_hang_so_sanh_khong_hop_le(hang: list[str]) -> None:
+    """Kiem tra hang_so_sanh co hang la hoac khong dung 2 hang thi nem LoiPhanTich.
+
+    Tham so:
+        hang: gia tri hang_so_sanh khong hop le.
+
+    Tra ve:
+        Khong co.
+
+    Ngoai le:
+        Khong co.
+    """
+    with pytest.raises(LoiPhanTich, match="hang_so_sanh"):
+        _bo_phan_tich(hang_so_sanh=hang).tra_loi_cau_hoi(_bang_mau())

@@ -31,7 +31,7 @@ class BieuDo:
         Khong co.
 
     Ngoai le:
-        Khong co.
+        LoiBieuDo: khi cau hinh bieu_do thieu khoa hoac khong khop voi phan_tich, lam_sach.
     """
 
     _KHOA_HINH = (
@@ -76,6 +76,7 @@ class BieuDo:
         self._hang_tot, self._hang_kem = self._lay(muc_pt, "hang_so_sanh")
         self._thuoc_do = dict(self._lay(muc_pt, "thuoc_do"))
         self._cot_nhom = list(self._lay(muc_pt, "cot_nhom"))
+        self._do_tin_cay = float(self._lay(muc_pt, "do_tin_cay"))
         if len(self._cot_nhom) != 1:
             raise LoiBieuDo(f"BieuDo chi ve duoc khi cot_nhom co dung 1 cot: {self._cot_nhom}")
         thieu_hinh = [khoa for khoa in self._KHOA_HINH if khoa not in self._ten_hinh]
@@ -204,6 +205,7 @@ class BieuDo:
         if len(vi_tri):
             ax.axhline(vi_tri[0] - 0.5, linestyle=":", color="grey")
         ax.set_xlim(0, gia_tri_max * 1.25)
+        ax.grid(axis="x", linestyle=":", alpha=0.4)
         ax.set_xlabel("Số lượng (lượt ghi giá hoặc sản phẩm)")
         ax.set_title("Quy mô dữ liệu qua các giai đoạn xử lý")
         ax.legend(
@@ -215,7 +217,7 @@ class BieuDo:
     def _so_lieu_h2_co_cau(
         self, bang_sp: pd.DataFrame, bang_theo_nhom: pd.DataFrame
     ) -> pd.DataFrame:
-        """Tong hop ty trong Nutri-Score theo nhom hang"""
+        """Ty trong Nutri-Score theo nhom hang, sap theo ty trong hang kem giam dan."""
         cot_hang = self._cot_hang
         cot_nhom = self._cot_nhom[0]
         nhom_du = list(bang_theo_nhom[cot_nhom].dropna().unique())
@@ -226,13 +228,13 @@ class BieuDo:
         cac_nhom = list(nhom_du) + list(nhom_bo_sung)
 
         bang = pd.crosstab(du_lieu[cot_nhom], du_lieu[cot_hang], normalize="index") * 100
-
-        return bang.reindex(index=cac_nhom, columns=self._hang, fill_value=0)
+        bang = bang.reindex(index=cac_nhom, columns=self._hang, fill_value=0)
+        return bang.sort_values(self._hang_kem, ascending=False)
 
     def _h2_co_cau_nutri_score_theo_nhom(
         self, bang_sp: pd.DataFrame, bang_theo_nhom: pd.DataFrame
     ) -> plt.Figure:
-        """Truc quan bieu do co cau cua Nutri-Score theo cac nhom san pham (du dieu kien truoc)."""
+        """Truc quan co cau Nutri-Score theo nhom hang, sap theo ty trong hang kem giam dan."""
         bang = self._so_lieu_h2_co_cau(bang_sp, bang_theo_nhom)
         du_dieu_kien = set(bang_theo_nhom[self._cot_nhom[0]])
         fig, ax = plt.subplots(figsize=(11, 6))
@@ -256,7 +258,12 @@ class BieuDo:
         ax.set_xlabel(f"Tỷ trọng sản phẩm (%)\n{ghi_chu}")
         ax.set_ylabel("Nhóm hàng")
         ax.set_title("Cơ cấu Nutri-Score theo nhóm hàng")
-        ax.legend(title="Nutri-Score", bbox_to_anchor=(1.02, 1), loc="upper left")
+        ax.legend(
+            labels=[h.upper() for h in self._hang],
+            title="Nutri-Score",
+            bbox_to_anchor=(1.02, 1),
+            loc="upper left",
+        )
         fig.tight_layout()
         return fig
 
@@ -300,7 +307,8 @@ class BieuDo:
             ax.set_yticks(y, bang[cot_nhom])
             ax.set_xscale("log")
             self._dinh_dang_truc_log(ax.xaxis)
-            plt.setp(ax.get_xticklabels(), rotation=45, ha="right")
+            for nhan in ax.get_xticklabels():
+                nhan.set(rotation=45, ha="right")
             ax.set_xlabel(f"Trung vị chi phí: {self._nhan_thuoc_do[thuoc_do]} (thang log)")
             ax.grid(axis="x", linestyle=":", alpha=0.4)
 
@@ -328,7 +336,8 @@ class BieuDo:
             ax.set_yticks(y, bang[cot_nhom])
             ax.set_xscale("log")
             self._dinh_dang_truc_log(ax.xaxis)
-            plt.setp(ax.get_xticklabels(), rotation=45, ha="right")
+            for nhan in ax.get_xticklabels():
+                nhan.set(rotation=45, ha="right")
             ax.set_xlabel(
                 f"Tỷ số {hang_kem}/{hang_tot}: {self._nhan_thuoc_do[thuoc_do]} (thang log)"
             )
@@ -350,7 +359,16 @@ class BieuDo:
         x = np.arange(len(cac_thuoc_do))
 
         fig, ax = plt.subplots(figsize=(8, 6))
-        ax.errorbar(x, diem, yerr=sai_so, fmt="o", color="#4c78a8", capsize=6, markersize=8)
+        ax.errorbar(
+            x,
+            diem,
+            yerr=sai_so,
+            fmt="o",
+            color="#4c78a8",
+            capsize=6,
+            markersize=8,
+            label=f"Tỷ số ước lượng, khoảng tin cậy {self._do_tin_cay:.0%}",
+        )
         ax.axhline(1, linestyle="--", color="grey", label=f"Bằng nhau ({hang_kem} = {hang_tot})")
         for xi, d in zip(x, diem):
             ax.annotate(f"{d:.2f}", (xi, d), textcoords="offset points", xytext=(8, 5))
@@ -359,7 +377,9 @@ class BieuDo:
         self._dinh_dang_truc_log(ax.yaxis)
         ax.set_xlabel("Thước đo chi phí")
         ax.set_ylabel(f"Số lần {hang_kem} tốn so với {hang_tot} (thang log)")
-        ax.set_title(f"Tỷ số chi phí {hang_kem} / {hang_tot} với khoảng tin cậy")
+        ax.set_title(
+            f"Tỷ số chi phí {hang_kem} / {hang_tot} với khoảng tin cậy {self._do_tin_cay:.0%}"
+        )
         ax.legend()
         fig.tight_layout()
         return fig
@@ -367,7 +387,7 @@ class BieuDo:
     def _so_lieu_h6_dinh_duong(
         self, df: pd.DataFrame, bang_sp: pd.DataFrame, bang_theo_nhom: pd.DataFrame
     ) -> pd.DataFrame:
-        """Tinh trung vi dinh duong theo nhom va hang cho san pham da dung o"""
+        """Tinh trung vi dinh duong theo nhom va hang cho san pham da dung o thuoc_do_dinh_duong."""
         cot_nhom = self._cot_nhom[0]
         cot_gia = self._thuoc_do[self._thuoc_do_dinh_duong]
         nhom_du = bang_theo_nhom.loc[

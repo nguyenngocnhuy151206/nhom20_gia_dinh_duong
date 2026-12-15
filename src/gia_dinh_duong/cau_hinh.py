@@ -16,6 +16,7 @@ KHOA_THU_MUC = ("raw", "interim", "processed", "ket_qua")
 KHOA_NOI = ("cot_khoa",)
 TEN_NGUON = ("gia", "san_pham")
 KHOA_NGUON = ("ten", "loai", "duong_dan")
+LOAI_HOP_LE = {"gia": "json", "san_pham": "csv"}
 
 
 def _khoa_thieu(muc: Any, khoa: tuple[str, ...]) -> list[str]:
@@ -26,7 +27,7 @@ def _khoa_thieu(muc: Any, khoa: tuple[str, ...]) -> list[str]:
 
 
 class CauHinh:
-    """Cau hinh kiem tra cua do an, doc tu mot tep YAML.
+    """Cau hinh da kiem tra cua do an, doc tu mot tep YAML.
 
     Tham so:
         du_lieu: tu dien noi dung cau hinh (ket qua doc tep YAML).
@@ -73,9 +74,11 @@ class CauHinh:
         if not tep.is_file():
             raise LoiCauHinh(f"Khong tim thay tep cau hinh: {tep}")
         try:
-            du_lieu = yaml.safe_load(tep.read_text(encoding="utf-8"))
-        except yaml.YAMLError as loi:
-            raise LoiCauHinh(f"Tep cau hinh khong phai YAML hop le: {tep}") from loi
+            du_lieu = yaml.safe_load(tep.read_text(encoding="utf-8-sig"))
+        except (yaml.YAMLError, UnicodeDecodeError) as loi:
+            raise LoiCauHinh(
+                f"Tep cau hinh khong doc duoc (YAML hong hoac sai bang ma): {tep}"
+            ) from loi
         if not isinstance(du_lieu, dict):
             raise LoiCauHinh(f"Tep cau hinh phai la mot tu dien o cap ngoai cung: {tep}")
         return cls(du_lieu, tep.resolve().parent)
@@ -114,10 +117,20 @@ class CauHinh:
             thieu = _khoa_thieu(self._du_lieu[ten_muc], khoa)
             if thieu:
                 raise LoiCauHinh(f"Muc '{ten_muc}' thieu khoa: {', '.join(thieu)}")
+        for ten in KHOA_THU_MUC:
+            if not isinstance(self._du_lieu["thu_muc"][ten], str):
+                raise LoiCauHinh(f"'thu_muc.{ten}' phai la chuoi duong dan")
         for ten in TEN_NGUON:
             thieu = _khoa_thieu(self._du_lieu["nguon"][ten], KHOA_NGUON)
             if thieu:
                 raise LoiCauHinh(f"Muc 'nguon.{ten}' thieu khoa: {', '.join(thieu)}")
+            loai = self._du_lieu["nguon"][ten]["loai"]
+            if loai != LOAI_HOP_LE[ten]:
+                raise LoiCauHinh(
+                    f"Muc 'nguon.{ten}.loai' phai la '{LOAI_HOP_LE[ten]}', nhan '{loai}'"
+                )
+            if not isinstance(self._du_lieu["nguon"][ten]["duong_dan"], str):
+                raise LoiCauHinh(f"'nguon.{ten}.duong_dan' phai la chuoi duong dan")
 
     def muc(self, ten: str) -> dict[str, Any]:
         """Tra ve mot muc tu do cua cau hinh (vi du 'lam_sach', 'phan_tich').
@@ -134,7 +147,7 @@ class CauHinh:
         muc = self._du_lieu.get(ten)
         if not isinstance(muc, dict):
             raise LoiCauHinh(f"Cau hinh thieu muc '{ten}'")
-        return muc
+        return dict(muc)
 
     def thong_tin_nhom(self) -> dict[str, Any]:
         """Thong tin dinh danh nhom de ghi vao tom_tat.json.
@@ -214,4 +227,4 @@ class CauHinh:
         """
         if ten not in TEN_NGUON:
             raise LoiCauHinh(f"Nguon khong co trong cau hinh: {ten}")
-        return self._du_lieu["nguon"][ten]
+        return dict(self._du_lieu["nguon"][ten])
