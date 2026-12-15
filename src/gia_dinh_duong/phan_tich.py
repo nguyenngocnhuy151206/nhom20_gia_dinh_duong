@@ -240,8 +240,9 @@ class BoPhanTich:
             Bang san pham sap xep theo ma_vach_chuan, chi muc 0..n-1.
 
         Ngoai le:
-            Khong co.
+            LoiPhanTich: khi df thieu cot can thiet hoac cau hinh phan_tich thieu khoa.
         """
+        self._kiem_tra_cot(df, self._cot_bat_buoc())
         cot_giu = [self._cot_hang, *self._cot_nhom()]
         cot_gia = list(self._thuoc_do().values())
         return (
@@ -308,7 +309,7 @@ class BoPhanTich:
             trung_vi_e, ty_so; moi dong mot (thuoc do, nhom).
 
         Ngoai le:
-            Khong co.
+            LoiPhanTich: khi cau hinh phan_tich thieu khoa hoac hang_so_sanh khong hop le.
         """
         dong = []
         for ten, cot in self._thuoc_do().items():
