@@ -206,6 +206,7 @@ class BieuDo:
             ax.axhline(vi_tri[0] - 0.5, linestyle=":", color="grey")
         ax.set_xlim(0, gia_tri_max * 1.25)
         ax.grid(axis="x", linestyle=":", alpha=0.4)
+        ax.set_axisbelow(True)
         ax.set_xlabel("Số lượng (lượt ghi giá hoặc sản phẩm)")
         ax.set_title("Quy mô dữ liệu qua các giai đoạn xử lý")
         ax.legend(
@@ -311,6 +312,7 @@ class BieuDo:
                 nhan.set(rotation=45, ha="right")
             ax.set_xlabel(f"Trung vị chi phí: {self._nhan_thuoc_do[thuoc_do]} (thang log)")
             ax.grid(axis="x", linestyle=":", alpha=0.4)
+            ax.set_axisbelow(True)
 
         axes[0].set_ylabel("Nhóm hàng")
         axes[0].legend()
@@ -342,6 +344,7 @@ class BieuDo:
                 f"Tỷ số {hang_kem}/{hang_tot}: {self._nhan_thuoc_do[thuoc_do]} (thang log)"
             )
             ax.grid(axis="x", linestyle=":", alpha=0.4)
+            ax.set_axisbelow(True)
         axes[0].set_ylabel("Nhóm hàng")
         axes[0].legend()
         fig.suptitle(f"Trong từng nhóm, sản phẩm {hang_kem} tốn bao nhiêu lần sản phẩm {hang_tot}")
@@ -431,6 +434,7 @@ class BieuDo:
             ax.set_ylabel(nhan)
             ax.set_xlabel("Nhóm hàng")
             ax.grid(axis="y", linestyle=":", alpha=0.4)
+            ax.set_axisbelow(True)
         axes[0].legend()
         nhan = self._nhan_thuoc_do[self._thuoc_do_dinh_duong]
         fig.suptitle(
