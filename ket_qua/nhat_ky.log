@@ -1,0 +1,42 @@
+2026-12-19 22:36:10,427 INFO chay: Bat dau giai doan nap
+2026-12-19 22:36:11,860 INFO gia_dinh_duong.nap: Doc open prices 2025: 505 tep
+2026-12-19 22:36:11,872 INFO gia_dinh_duong.lop_co_so: Doc open prices 2025: 49880 dong, 24 cot
+2026-12-19 22:36:11,923 INFO gia_dinh_duong.lop_co_so: Doc open food facts (da loc): 28642 dong, 20 cot
+2026-12-19 22:36:11,923 INFO gia_dinh_duong.nap: Nguon da doc: NguonGia(ten='open prices 2025', so_dong=49880); NguonSanPham(ten='open food facts (da loc)', so_dong=28642)
+2026-12-19 22:36:11,953 INFO gia_dinh_duong.nap: Bang san pham: 28642 dong, bo trung con 28642 dong
+2026-12-19 22:36:12,007 INFO gia_dinh_duong.nap: Noi bang: 49880 dong, ti le khop ma vach 0.860
+2026-12-19 22:36:12,007 INFO gia_dinh_duong.nap: Nap du lieu xong: 49880 dong gia + 28642 dong san pham -> 49880 dong, ti le khop 0.860
+2026-12-19 22:36:12,202 INFO chay: Nap xong: 49880 dong vao, 49880 dong ra, 0 dong bi loai
+2026-12-19 22:36:12,231 INFO chay: Bat dau giai doan lam-sach
+2026-12-19 22:36:12,350 INFO gia_dinh_duong.lam_sach: Buoc bo_trung: con 48193 dong, 394887 o thieu
+2026-12-19 22:36:12,396 INFO gia_dinh_duong.lam_sach: Buoc loc_dieu_kien: con 36806 dong, 271761 o thieu
+2026-12-19 22:36:12,404 INFO gia_dinh_duong.lam_sach: Ep kieu ngay: 0 o khong doi duoc thanh NaN
+2026-12-19 22:36:12,405 INFO gia_dinh_duong.lam_sach: Ep kieu gia: 0 o khong doi duoc thanh NaN
+2026-12-19 22:36:12,405 INFO gia_dinh_duong.lam_sach: Ep kieu khoi_luong: 0 o khong doi duoc thanh NaN
+2026-12-19 22:36:12,405 INFO gia_dinh_duong.lam_sach: khoi_luong <= 0 dua ve NaN: 1033 o
+2026-12-19 22:36:12,442 INFO gia_dinh_duong.lam_sach: Buoc ep_kieu_va_loc_gia: con 36805 dong, 272782 o thieu
+2026-12-19 22:36:12,568 INFO gia_dinh_duong.lam_sach: Buoc chuan_thieu_va_nutriscore: con 36805 dong, 296114 o thieu
+2026-12-19 22:36:12,712 INFO gia_dinh_duong.lam_sach: Buoc chuan_hoa_chu: con 36805 dong, 296114 o thieu
+2026-12-19 22:36:12,733 INFO gia_dinh_duong.lam_sach: Buoc loc_khoang_dinh_duong: con 36805 dong, 296145 o thieu
+2026-12-19 22:36:12,748 INFO gia_dinh_duong.lam_sach: Don vi khoi luong ngoai don_vi_nhom_do (nhom_do = NaN): ['%', 'mmol/l']
+2026-12-19 22:36:12,823 INFO gia_dinh_duong.lam_sach: Buoc tao_cot_dan_xuat: con 36805 dong, 358430 o thieu
+2026-12-19 22:36:13,393 INFO chay: Lam sach xong: 49880 dong vao, 36805 dong ra, 13075 dong bi loai
+2026-12-19 22:36:13,413 INFO chay: Bat dau giai doan phan-tich
+2026-12-19 22:36:13,487 INFO gia_dinh_duong.phan_tich: Phan tich: 36805 luot ghi gia vao, 24960 san pham
+2026-12-19 22:36:13,577 INFO gia_dinh_duong.phan_tich: Thuoc do 100kcal: ty so 0.517 (0.427 - 0.757), 9 nhom, 2733 san pham
+2026-12-19 22:36:13,661 INFO gia_dinh_duong.phan_tich: Thuoc do 10g_protein: ty so 1.508 (1.259 - 1.867), 9 nhom, 2563 san pham
+2026-12-19 22:36:13,742 INFO gia_dinh_duong.phan_tich: Thuoc do 10g_duong: ty so 0.552 (0.491 - 1.233), 7 nhom, 2394 san pham
+2026-12-19 22:36:13,773 INFO chay: Phan tich xong: 36805 dong vao, 6 khoa ket qua
+2026-12-19 22:36:13,784 INFO chay: Bat dau giai doan bieu-do
+2026-12-19 22:36:13,860 INFO gia_dinh_duong.phan_tich: Phan tich: 36805 luot ghi gia vao, 24960 san pham
+2026-12-19 22:36:13,949 INFO gia_dinh_duong.phan_tich: Thuoc do 100kcal: ty so 0.517 (0.427 - 0.757), 9 nhom, 2733 san pham
+2026-12-19 22:36:14,034 INFO gia_dinh_duong.phan_tich: Thuoc do 10g_protein: ty so 1.508 (1.259 - 1.867), 9 nhom, 2563 san pham
+2026-12-19 22:36:14,113 INFO gia_dinh_duong.phan_tich: Thuoc do 10g_duong: ty so 0.552 (0.491 - 1.233), 7 nhom, 2394 san pham
+2026-12-19 22:36:14,159 INFO gia_dinh_duong.bieu_do: Tao bieu do: 36805 dong vao, 24960 san pham
+2026-12-19 22:36:14,616 INFO gia_dinh_duong.bieu_do: Da luu hinh: /Users/nguyeny/Documents/Python/Python4DS/nhom20_gia_dinh_duong/ket_qua/hinh/h1_pheu_du_lieu.png
+2026-12-19 22:36:14,718 INFO gia_dinh_duong.bieu_do: Da luu hinh: /Users/nguyeny/Documents/Python/Python4DS/nhom20_gia_dinh_duong/ket_qua/hinh/h2_co_cau_nutriscore_theo_nhom.png
+2026-12-19 22:36:14,927 INFO gia_dinh_duong.bieu_do: Da luu hinh: /Users/nguyeny/Documents/Python/Python4DS/nhom20_gia_dinh_duong/ket_qua/hinh/h3_chi_phi_a_e_theo_nhom.png
+2026-12-19 22:36:15,126 INFO gia_dinh_duong.bieu_do: Da luu hinh: /Users/nguyeny/Documents/Python/Python4DS/nhom20_gia_dinh_duong/ket_qua/hinh/h4_ty_so_theo_nhom.png
+2026-12-19 22:36:15,211 INFO gia_dinh_duong.bieu_do: Da luu hinh: /Users/nguyeny/Documents/Python/Python4DS/nhom20_gia_dinh_duong/ket_qua/hinh/h5_ty_so_e_tren_a.png
+2026-12-19 22:36:15,373 INFO gia_dinh_duong.bieu_do: Da luu hinh: /Users/nguyeny/Documents/Python/Python4DS/nhom20_gia_dinh_duong/ket_qua/hinh/h6_dinh_duong_a_e.png
+2026-12-19 22:36:15,373 INFO chay: Ve bieu do xong: 36805 dong vao, 6 hinh
