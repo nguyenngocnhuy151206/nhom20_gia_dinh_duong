@@ -26,7 +26,14 @@ https://github.com/nguyenngocnhuy151206/nhom20_gia_dinh_duong/releases/tag/du-li
 
 ## Cach chay
 
-Cần Python 3.14 trở lên. Dữ liệu thô đã có sẵn trong `data/raw/`, nên chỉ cần tạo môi trường ảo, cài thư viện rồi chạy. Mọi lệnh chạy từ thư mục gốc của kho.
+Cần Python 3.14 trở lên. Dữ liệu thô đã có sẵn trong `data/raw/`, nên chỉ cần clone đồ án về máy, tạo môi trường ảo, cài thư viện rồi chạy. Mọi lệnh chạy từ thư mục gốc của kho.
+
+Tải mã nguồn về máy và vào thư mục dự án:
+
+```bash
+git clone https://github.com/nguyenngocnhuy151206/nhom20_gia_dinh_duong.git
+cd nhom20_gia_dinh_duong
+```
 
 ### macOS / Linux
 
