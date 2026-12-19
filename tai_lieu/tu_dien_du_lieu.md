@@ -2,7 +2,7 @@
 
 Bảng dữ liệu sau bước nạp (`nap_du_lieu`): **49 880 dòng, 44 cột**. Mỗi dòng là một lượt ghi giá của Open Prices, đã nối (nối trái) với Open Food Facts (OFF) theo mã vạch. Tỷ lệ thiếu tính trên cả bảng đã nối, nên cột lấy từ OFF còn gồm cả các dòng không khớp được sản phẩm (khớp 86%).
 
-"Miền giá trị" là khoảng hợp lệ theo định nghĩa của nguồn; giá trị ngoài khoảng được xử lý ở bước làm sạch.
+"Miền giá trị" là khoảng hợp lệ theo định nghĩa của nguồn; giá trị ngoài khoảng được xử lý ở bước làm sạch. Cột "Thiếu" chỉ đếm ô `NaN`; các ô ghi `unknown`, `not-applicable` hoặc chuỗi rỗng (thiếu ẩn) chưa được tính, và được đổi thành `NaN` ở bước 4 của làm sạch.
 
 ## Nguồn 1: Open Prices (JSON, 24 cột)
 
@@ -71,7 +71,7 @@ Bảng sạch: **36 805 dòng, 51 cột** (44 cột của bảng nối và 7 c�
 
 | Cột | Kiểu | Ý nghĩa | Đơn vị | Miền giá trị | Thiếu |
 |---|---|---|---|---|---|
-| nhom_do | str | Sản phẩm tính theo khối lượng (`g`) hay thể tích (`ml`) | không có | `kg`, `lit` | 20.8% |
+| nhom_do | str | Nhãn đơn vị của `gia_chuan`: dòng có `don_vi_khoi_luong` là `g` thì ghi `kg` (giá trên kg), là `ml` thì ghi `lit` (giá trên lít); đơn vị khác hoặc thiếu thì `NaN` | không có | `kg`, `lit` | 20.8% |
 | gia_chuan | float | Giá trên một kg hoặc một lít, bằng `gia / khoi_luong * 1000` | EUR trên kg hoặc EUR trên lít (theo `nhom_do`) | lớn hơn 0 | 20.8% |
 | gia_100kcal | float | Giá để mua 100 kcal của sản phẩm; `NaN` khi năng lượng nhỏ hơn `nang_luong_toi_thieu` | EUR trên 100 kcal | lớn hơn 0 | 30.2% |
 | gia_10g_protein | float | Giá để mua 10 g protein; `NaN` khi protein nhỏ hơn `protein_toi_thieu` | EUR trên 10 g protein | lớn hơn 0 | 36.4% |
