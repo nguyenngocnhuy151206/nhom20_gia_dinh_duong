@@ -1,0 +1,52 @@
+{
+  "nhom": "20",
+  "thanh_vien": [
+    "24280045",
+    "24280077",
+    "24280031",
+    "24280082"
+  ],
+  "cau_hoi": "O Phap nam 2025, trong cung mot nhom thuc pham, de mua cung mot luong nang luong (100 kcal), protein (10 g) hoac duong (10 g) thi san pham Nutri-Score E ton tien gap bao nhieu lan san pham Nutri-Score A, kem khoang tin cay 95%?",
+  "nguon_du_lieu": [
+    {
+      "ten": "open prices 2025",
+      "loai": "json",
+      "duong_dan": "data/raw/gia_eur"
+    },
+    {
+      "ten": "open food facts (da loc)",
+      "loai": "csv",
+      "duong_dan": "data/raw/off_san_pham_loc.csv"
+    }
+  ],
+  "so_dong_tho": 49880,
+  "so_dong_sach": 36805,
+  "thong_ke_lam_sach": {
+    "gia_tri_thieu": 31871,
+    "ban_ghi_trung": 1687,
+    "kieu_sai": 0,
+    "danh_muc_chuan_hoa": 1161
+  },
+  "ket_qua": {
+    "ty_so_100kcal": 0.517,
+    "khoang_tin_cay_100kcal": "0.427 - 0.757",
+    "ty_so_10g_protein": 1.508,
+    "khoang_tin_cay_10g_protein": "1.259 - 1.867",
+    "ty_so_10g_duong": 0.552,
+    "khoang_tin_cay_10g_duong": "0.491 - 1.233"
+  },
+  "hinh": [
+    "ket_qua/hinh/h1_pheu_du_lieu.png",
+    "ket_qua/hinh/h2_co_cau_nutriscore_theo_nhom.png",
+    "ket_qua/hinh/h3_chi_phi_a_e_theo_nhom.png",
+    "ket_qua/hinh/h4_ty_so_theo_nhom.png",
+    "ket_qua/hinh/h5_ty_so_e_tren_a.png",
+    "ket_qua/hinh/h6_dinh_duong_a_e.png"
+  ],
+  "bang": [
+    "ket_qua/bang/bang_theo_nhom.csv"
+  ],
+  "seed": 2020,
+  "phien_ban_python": "3.14.3",
+  "thoi_gian_chay_giay": 4.96
+}

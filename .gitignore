@@ -1,6 +1,10 @@
-data/
-ket_qua/
+data/*
+!data/raw/
+!data/external/
 .venv/
 __pycache__/
 *.pyc
 .DS_Store
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
